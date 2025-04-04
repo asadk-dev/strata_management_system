@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/router';
+import Image from 'next/image';
 
 const Home = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -33,13 +34,24 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col relative">
+      <div className="fixed inset-0 z-0">
+        <Image
+          src="/building.jpg"
+          alt="Building"
+          layout="fill"
+          objectFit="cover"
+          quality={100}
+        />
+        <div className="absolute inset-0 bg-black bg-opacity-50"></div>
+      </div>
+
       <Head>
         <title>Strata - Building Management</title>
         <meta name="description" content="Manage your apartment building with Strata" />
       </Head>
 
-      <header className="bg-blue-600 text-white p-4 flex justify-between items-center">
+      <header className="relative z-10 bg-blue-600 bg-opacity-90 text-white p-4 flex justify-between items-center">
         <h1 className="text-3xl font-bold">Strata Building Management</h1>
         <nav>
           <ul className="flex space-x-4">
@@ -49,54 +61,68 @@ const Home = () => {
           </ul>
         </nav>
       </header>
-      <div className="flex flex-1">
-        <main className="flex-1 p-6 max-w-4xl mx-auto">
-          <section className="mb-6 text-center">
-            <h2 className="text-3xl font-semibold mb-4">Welcome to Strata Building Management</h2>
-            <p className="text-gray-600">Your one-stop solution for managing your apartment building.</p>
-          </section>
+      <div className="flex flex-1 relative z-10">
+        <main className="flex-1 p-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Building Details Section */}
+            <section className="text-white">
+              <h2 className="text-3xl font-semibold mb-6">Our Building</h2>
+              <div className="space-y-4">
+                <p className="text-lg">Welcome to our premium residential complex located in the heart of the city.</p>
+                <ul className="list-disc list-inside space-y-2">
+                  <li>24/7 Security Service</li>
+                  <li>Modern Amenities</li>
+                  <li>Rooftop Garden</li>
+                  <li>Fitness Center</li>
+                  <li>Underground Parking</li>
+                  <li>Community Events</li>
+                </ul>
+              </div>
+            </section>
 
-          <section className="mb-6 bg-white p-8 rounded-lg shadow-md">
-            <h2 className="text-2xl font-semibold mb-4 text-center">Login</h2>
-            {error && <p className="text-red-500 text-center mb-4">{error}</p>}
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <div>
-                <label htmlFor="username" className="block text-sm font-medium text-gray-700">Username:</label>
-                <input 
-                  type="text" 
-                  id="username" 
-                  name="username" 
-                  value={credentials.username}
-                  onChange={handleChange}
-                  required 
-                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
-                />
-              </div>
-              <div>
-                <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password:</label>
-                <input 
-                  type="password" 
-                  id="password" 
-                  name="password" 
-                  value={credentials.password}
-                  onChange={handleChange}
-                  required 
-                  className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
-                />
-              </div>
-              <button 
-                type="submit" 
-                className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition-colors"
-              >
-                Login
-              </button>
-            </form>
-          </section>
+            {/* Login Section */}
+            <section className="bg-white bg-opacity-90 p-8 rounded-lg shadow-xl backdrop-blur-sm">
+              <h2 className="text-2xl font-semibold mb-4 text-center text-gray-800">Login to Your Account</h2>
+              {error && <p className="text-red-500 text-center mb-4">{error}</p>}
+              <form className="space-y-4" onSubmit={handleSubmit}>
+                <div>
+                  <label htmlFor="username" className="block text-sm font-medium text-gray-700">Username:</label>
+                  <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    value={credentials.username}
+                    onChange={handleChange}
+                    required 
+                    className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
+                  />
+                </div>
+                <div>
+                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password:</label>
+                  <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    value={credentials.password}
+                    onChange={handleChange}
+                    required 
+                    className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
+                  />
+                </div>
+                <button 
+                  type="submit" 
+                  className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition-colors"
+                >
+                  Login
+                </button>
+              </form>
+            </section>
+          </div>
         </main>
       </div>
 
-      <footer className="bg-blue-600 text-white p-4 text-center">
-        <p>&copy; 2025 Start Building Management. All rights reserved.</p>
+      <footer className="relative z-10 bg-blue-600 bg-opacity-90 text-white p-4 text-center">
+        <p>&copy; 2025 Strata Building Management. All rights reserved.</p>
       </footer>
     </div>
   );

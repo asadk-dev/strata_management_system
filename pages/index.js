@@ -6,12 +6,12 @@ const Home = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Head>
-        <title>Start - Building Management</title>
-        <meta name="description" content="Manage your apartment building with Start" />
+        <title>Strata - Building Management</title>
+        <meta name="description" content="Manage your apartment building with Strata" />
       </Head>
 
       <header className="bg-blue-600 text-white p-4 flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Start Building Management</h1>
+        <h1 className="text-3xl font-bold">Strata Building Management</h1>
         <nav>
           <ul className="flex space-x-4">
             <li><Link href="/">Home</Link></li>
@@ -36,7 +36,7 @@ const Home = () => {
 
         <main className="flex-1 p-6">
           <section className="mb-6">
-            <h2 className="text-2xl font-semibold mb-4">Welcome to Start Building Management</h2>
+            <h2 className="text-2xl font-semibold mb-4">Welcome to Strata Building Management</h2>
             <p>Your one-stop solution for managing your apartment building.</p>
           </section>
 

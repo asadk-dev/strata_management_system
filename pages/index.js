@@ -11,18 +11,29 @@ const Home = () => {
   const { login } = useAuth();
   const router = useRouter();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // This is a simple mock authentication
-    // In a real application, you would validate against a backend
-    if (credentials.username && credentials.password) {
-      login({
-        name: credentials.username,
-        // Add other user data as needed
+    setError('');
+    
+    try {
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
       });
-      router.push('/dashboard');
-    } else {
-      setError('Please fill in all fields');
+
+      const data = await response.json();
+      
+      if (data.success) {
+        login(data.user);
+        router.push('/dashboard');
+      } else {
+        setError(data.message || 'Invalid credentials');
+      }
+    } catch (error) {
+      setError('An error occurred. Please try again.');
     }
   };
 

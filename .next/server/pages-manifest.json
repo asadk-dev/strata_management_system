@@ -3,8 +3,10 @@
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
   "/": "pages/index.js",
-  "/about": "pages/about.js",
-  "/contact": "pages/contact.js",
   "/dashboard": "pages/dashboard.js",
-  "/forum": "pages/forum.js"
+  "/maintenance": "pages/maintenance.js",
+  "/api/auth": "pages/api/auth.js",
+  "/api/dashboard": "pages/api/dashboard.js",
+  "/admin/users": "pages/admin/users.js",
+  "/api/users": "pages/api/users.js"
 }

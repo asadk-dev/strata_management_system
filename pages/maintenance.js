@@ -15,7 +15,8 @@ const Maintenance = () => {
   const [newRequest, setNewRequest] = useState({
     title: '',
     description: '',
-    priority: 'medium'
+    priority: 'medium',
+    unitNumber: user?.role === 'user' ? user.unitNumber : ''
   });
 
   useEffect(() => {
@@ -53,14 +54,24 @@ const Maintenance = () => {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify(newRequest)
+        body: JSON.stringify({
+          ...newRequest,
+          createdBy: user.username,
+          name: user.name,
+          unitNumber: user.role === 'user' ? user.unitNumber : newRequest.unitNumber
+        })
       });
 
       if (!response.ok) throw new Error('Failed to create request');
       const data = await response.json();
       setRequests([...requests, data]);
       setShowCreateModal(false);
-      setNewRequest({ title: '', description: '', priority: 'medium' });
+      setNewRequest({ 
+        title: '', 
+        description: '', 
+        priority: 'medium',
+        unitNumber: user?.role === 'user' ? user.unitNumber : ''
+      });
     } catch (err) {
       setError(err.message);
     }
@@ -254,6 +265,20 @@ const Maintenance = () => {
                   required
                 />
               </div>
+              {user?.role === 'admin' && (
+                <div className="mb-4">
+                  <label className="block text-gray-700 text-sm font-bold mb-2">
+                    Unit Number
+                  </label>
+                  <input
+                    type="text"
+                    className="w-full px-3 py-2 border rounded-md"
+                    value={newRequest.unitNumber}
+                    onChange={(e) => setNewRequest({ ...newRequest, unitNumber: e.target.value })}
+                    required
+                  />
+                </div>
+              )}
               <div className="mb-4">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Priority

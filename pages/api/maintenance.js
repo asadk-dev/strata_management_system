@@ -74,10 +74,16 @@ export default async function handler(req, res) {
     }
   } else if (req.method === 'POST') {
     try {
-      const { title, description, priority } = req.body;
-      
+      const { title, description, priority, unitNumber, createdBy, name } = req.body;
+
+      // Validate required fields
       if (!title || !description || !priority) {
         return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      // For regular users, ensure they can only create requests for their own unit
+      if (user.role === 'user' && unitNumber !== user.unitNumber) {
+        return res.status(403).json({ error: 'Cannot create request for other units' });
       }
 
       const { requests } = getMaintenanceData();
@@ -85,10 +91,11 @@ export default async function handler(req, res) {
         id: uuidv4(),
         title,
         description,
-        unitNumber: user.unitNumber,
+        unitNumber: user.role === 'user' ? user.unitNumber : unitNumber,
         priority,
         status: 'open',
-        createdBy: user.email,
+        createdBy,
+        name,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };

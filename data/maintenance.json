@@ -6,10 +6,10 @@
       "description": "The kitchen sink tap has been leaking continuously for the past two days.",
       "unitNumber": "101",
       "priority": "medium",
-      "status": "open",
+      "status": "completed",
       "createdBy": "user@example.com",
       "createdAt": "2025-04-05T03:44:53.000Z",
-      "updatedAt": "2025-04-05T03:44:53.000Z"
+      "updatedAt": "2025-04-05T04:08:30.361Z"
     },
     {
       "id": "2",
@@ -33,14 +33,28 @@
       "updatedAt": "2025-04-05T03:57:59.497Z"
     },
     {
-      "id": "4aed3676-922d-46bb-ad3c-912274578598",
-      "title": "Fix paint",
-      "description": "Need to repaint exterior",
+      "id": "7d898ca7-9aed-48f5-8504-e5fd128e5af6",
+      "title": "Paint",
+      "description": "Exterior needs painting",
       "unitNumber": "101",
       "priority": "low",
       "status": "open",
-      "createdAt": "2025-04-05T04:00:08.778Z",
-      "updatedAt": "2025-04-05T04:00:08.778Z"
+      "createdBy": "admin",
+      "name": "Admin User",
+      "createdAt": "2025-04-05T04:08:16.789Z",
+      "updatedAt": "2025-04-05T04:08:16.789Z"
+    },
+    {
+      "id": "db7ac433-65de-4417-9534-94b03f540cc8",
+      "title": "Test",
+      "description": "testing...",
+      "unitNumber": "101",
+      "priority": "high",
+      "status": "open",
+      "createdBy": "user1",
+      "name": "Regular User",
+      "createdAt": "2025-04-05T04:09:16.785Z",
+      "updatedAt": "2025-04-05T04:09:16.785Z"
     }
   ]
 }

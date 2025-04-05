@@ -70,13 +70,12 @@ export default async function handler(req, res) {
     }
   }
 
-  // PATCH request - pay levy
-  else if (req.method === 'PATCH') {
+  // Handle PATCH request (pay levy)
+  if (req.method === 'PATCH') {
     try {
       const { levyId } = req.body;
-      
       if (!levyId) {
-        return res.status(400).json({ error: 'Levy ID required' });
+        return res.status(400).json({ error: 'Levy ID is required' });
       }
 
       const data = getFinanceData();
@@ -104,6 +103,16 @@ export default async function handler(req, res) {
 
       // Add amount to capital works fund
       data.funds.capitalWorks.balance += levy.amount;
+      data.funds.capitalWorks.transactions.push({
+        id: uuidv4(),
+        type: 'credit',
+        amount: levy.amount,
+        description: `Levy payment from ${user.username} for ${levy.description}`,
+        date: new Date().toISOString()
+      });
+
+      writeFinanceData(data);
+      return res.status(200).json({ message: 'Levy paid successfully' });
       data.funds.capitalWorks.transactions.push({
         id: uuidv4(),
         type: 'credit',

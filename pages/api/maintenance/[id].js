@@ -85,24 +85,26 @@ export default async function handler(req, res) {
         const financeFilePath = path.join(process.cwd(), 'data', 'finance.json');
         const financeData = JSON.parse(fs.readFileSync(financeFilePath, 'utf8'));
         
-        // Find the user by unit number
-        const targetUser = Object.entries(financeData.userBalances).find(([_, userData]) => 
-          userData.unitNumber === request.unitNumber
-        );
+        // Find the user by email (which is the username)
+        const username = request.createdBy;
+        const userBalance = financeData.userBalances[username];
 
-        if (targetUser) {
-          const [username] = targetUser;
+        if (userBalance) {
           const levy = {
             id: uuidv4(),
             maintenanceId: request.id,
             amount: parseFloat(req.body.charge),
             status: 'pending',
+            title: request.title,
             description: `Maintenance charge for: ${request.title}`,
             createdAt: new Date().toISOString(),
             dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
           };
 
-          financeData.userBalances[username].levies.push(levy);
+          if (!userBalance.levies) {
+            userBalance.levies = [];
+          }
+          userBalance.levies.push(levy);
           fs.writeFileSync(financeFilePath, JSON.stringify(financeData, null, 2));
         }
       }

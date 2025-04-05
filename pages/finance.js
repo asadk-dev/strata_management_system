@@ -79,7 +79,11 @@ const Finance = () => {
         body: JSON.stringify({ levyId })
       });
 
-      if (!response.ok) throw new Error('Payment failed');
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Payment failed');
+      }
+      
       await fetchFinanceData(); // Refresh data after payment
     } catch (err) {
       setError(err.message);
@@ -142,8 +146,8 @@ const Finance = () => {
               <div className="bg-white p-6 rounded-lg shadow-md mb-6">
                 <h2 className="text-xl font-semibold mb-4">All Charged Levies</h2>
                 <div className="space-y-4">
-                  {Object.entries(financeData.userBalances).flatMap(([username, userData]) =>
-                    userData.levies.map(levy => (
+                  {Object.entries(financeData.userBalances || {}).flatMap(([username, userData]) =>
+                    (userData.levies || []).map(levy => (
                       <div key={levy.id} className="border-b pb-4">
                         <div className="flex justify-between items-start">
                           <div>
@@ -162,6 +166,9 @@ const Finance = () => {
                         </div>
                       </div>
                     ))
+                  )}
+                  {!Object.values(financeData.userBalances || {}).some(userData => (userData.levies || []).length > 0) && (
+                    <p className="text-gray-500 text-center">No charged levies found</p>
                   )}
                 </div>
               </div>
@@ -240,30 +247,34 @@ const Finance = () => {
               <div className="bg-white p-6 rounded-lg shadow-md">
                 <h2 className="text-xl font-semibold mb-4">Pending Levies</h2>
                 <div className="space-y-4">
-                  {financeData.levies
+                  {(financeData.userBalances?.[user.username]?.levies || [])
                     .filter(levy => levy.status === 'pending')
                     .map(levy => (
                       <div key={levy.id} className="border-b pb-4">
                         <div className="flex justify-between items-start mb-2">
                           <div>
-                            <h3 className="font-semibold">{levy.description}</h3>
+                            <h3 className="font-semibold">{levy.title}</h3>
+                            <p className="text-sm text-gray-600">{levy.description}</p>
                             <p className="text-sm text-gray-500">
                               Due: {new Date(levy.dueDate).toLocaleDateString()}
                             </p>
                           </div>
-                          <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
+                          <div className="text-right">
+                            <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
+                            <button
+                              onClick={() => handlePayLevy(levy.id)}
+                              className="block mt-2 bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
+                            >
+                              Pay Now
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          onClick={() => handlePayLevy(levy.id)}
-                          className="bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
-                        >
-                          Pay Now
-                        </button>
                       </div>
                     ))}
-                  {financeData.levies.filter(levy => levy.status === 'pending').length === 0 && (
-                    <p className="text-gray-500">No pending levies</p>
+                  {!(financeData.userBalances?.[user.username]?.levies || []).some(levy => levy.status === 'pending') && (
+                    <p className="text-gray-500 text-center">No pending levies</p>
                   )}
+
                 </div>
               </div>
             </div>

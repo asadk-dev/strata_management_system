@@ -4,19 +4,22 @@
       "username": "admin",
       "password": "admin123",
       "role": "admin",
-      "name": "Admin User"
+      "name": "Admin User",
+      "unitNumber": null
     },
     {
       "username": "user1",
       "password": "user123",
       "role": "user",
-      "name": "Regular User"
+      "name": "Regular User",
+      "unitNumber": "101"
     },
     {
       "username": "sample",
       "password": "test",
       "role": "user",
-      "name": "Sample User"
+      "name": "Sample User",
+      "unitNumber": "102"
     }
   ]
 }

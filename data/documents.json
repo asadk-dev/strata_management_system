@@ -1,0 +1,34 @@
+{
+  "documents": [
+    {
+      "id": "unique-id",
+      "title": "Insurance Certificate",
+      "type": "insurance",
+      "unitNumber": "101",
+      "uploadedBy": "admin",
+      "uploadedAt": "2025-04-05T01:52:30.000Z",
+      "fileName": "unit101_insurance.pdf",
+      "path": "/documents/insurance/unit101_insurance.pdf"
+    },
+    {
+      "id": "another-id",
+      "title": "Financial Report 2025",
+      "type": "financial",
+      "unitNumber": "101",
+      "uploadedBy": "admin",
+      "uploadedAt": "2025-04-05T01:52:30.000Z",
+      "fileName": "unit101_financial_2025.pdf",
+      "path": "/documents/financial/unit101_financial_2025.pdf"
+    },
+    {
+      "id": "865cbd38-5e5f-47a0-be71-e282cd49b09d",
+      "title": "Test Certificiate",
+      "type": "insurance",
+      "unitNumber": "63",
+      "uploadedBy": "admin",
+      "uploadedAt": "2025-04-05T02:19:50.751Z",
+      "fileName": "1743819590668_dbpsn4etf.pdf",
+      "path": "/documents/insurance/1743819590668_dbpsn4etf.pdf"
+    }
+  ]
+}

@@ -1,14 +1,113 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { useAuth } from '../context/AuthContext';
 
 const Documents = () => {
-  const documents = [
-    { id: 1, name: 'Building By-Laws', type: 'PDF', date: '2025-01-15' },
-    { id: 2, name: 'Insurance Certificate', type: 'PDF', date: '2025-03-01' },
-    { id: 3, name: 'AGM Minutes', type: 'DOC', date: '2025-02-20' },
-    { id: 4, name: 'Maintenance Schedule', type: 'XLS', date: '2025-04-01' },
-  ];
+  const { user } = useAuth();
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [newDocument, setNewDocument] = useState({
+    title: '',
+    type: 'insurance',
+    unitNumber: '',
+    file: null
+  });
+  const [selectedType, setSelectedType] = useState('all');
+
+  useEffect(() => {
+    fetchDocuments();
+  }, []);
+
+  const getAuthHeader = () => {
+    if (!user) return {};
+    return {
+      'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
+    };
+  };
+
+  const fetchDocuments = async () => {
+    try {
+      const response = await fetch('/api/documents', {
+        headers: getAuthHeader()
+      });
+      if (!response.ok) throw new Error('Failed to fetch documents');
+      const data = await response.json();
+      setDocuments(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!user || user.role !== 'admin') {
+      alert('Only admin can upload documents');
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append('file', newDocument.file);
+
+      // First upload the file
+      const uploadResponse = await fetch('/api/upload', {
+        method: 'POST',
+        headers: getAuthHeader(),
+        body: formData
+      });
+
+      if (!uploadResponse.ok) throw new Error('Failed to upload file');
+      const { fileName } = await uploadResponse.json();
+
+      // Then create the document record
+      const response = await fetch('/api/documents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        },
+        body: JSON.stringify({
+          ...newDocument,
+          fileName
+        }),
+      });
+
+      if (!response.ok) throw new Error('Failed to create document');
+      const data = await response.json();
+      setDocuments([...documents, data]);
+      setShowUploadModal(false);
+      setNewDocument({ title: '', type: 'insurance', unitNumber: '', file: null });
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm('Are you sure you want to delete this document?')) return;
+
+    try {
+      const response = await fetch(`/api/documents/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeader()
+      });
+      if (!response.ok) throw new Error('Failed to delete document');
+      setDocuments(documents.filter(doc => doc.id !== id));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const filteredDocuments = documents.filter(doc => 
+    selectedType === 'all' || doc.type === selectedType
+  );
+
+  if (loading) return <div className="text-center p-4">Loading...</div>;
+  if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
 
   return (
     <div className="min-h-screen">
@@ -22,33 +121,77 @@ const Documents = () => {
       </header>
 
       <main className="container mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Document Storage</h1>
-        
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold">Document Storage</h1>
+          {user?.role === 'admin' && (
+            <button
+              onClick={() => setShowUploadModal(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+            >
+              Upload Document
+            </button>
+          )}
+        </div>
+
         <div className="mb-6">
-          <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-            Upload New Document
-          </button>
+          <select
+            className="border rounded-md px-4 py-2"
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
+          >
+            <option value="all">All Documents</option>
+            <option value="insurance">Insurance Certificates</option>
+            <option value="financial">Financial Reports</option>
+          </select>
         </div>
 
         <div className="bg-white shadow-md rounded-lg overflow-hidden">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Document</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uploaded</th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {documents.map((doc) => (
+              {filteredDocuments.map((doc) => (
                 <tr key={doc.id}>
-                  <td className="px-6 py-4 whitespace-nowrap">{doc.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">{doc.type}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">{doc.date}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <button className="text-blue-600 hover:text-blue-900 mr-4">View</button>
-                    <button className="text-blue-600 hover:text-blue-900">Download</button>
+                  <td className="px-6 py-4">
+                    <div className="text-sm font-medium text-blue-600">
+                      <a href={doc.path} target="_blank" rel="noopener noreferrer">
+                        {doc.title}
+                      </a>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                      ${doc.type === 'insurance' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
+                      {doc.type.charAt(0).toUpperCase() + doc.type.slice(1)}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-500">Unit {doc.unitNumber}</td>
+                  <td className="px-6 py-4 text-sm text-gray-500">
+                    {new Date(doc.uploadedAt).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    <a
+                      href={doc.path}
+                      download
+                      className="text-blue-600 hover:text-blue-800 mr-4"
+                    >
+                      Download
+                    </a>
+                    {user?.role === 'admin' && (
+                      <button
+                        onClick={() => handleDelete(doc.id)}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -56,6 +199,79 @@ const Documents = () => {
           </table>
         </div>
       </main>
+
+      {showUploadModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-lg">
+            <h2 className="text-2xl font-bold mb-4">Upload Document</h2>
+            <form onSubmit={handleUpload}>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Title
+                </label>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={newDocument.title}
+                  onChange={(e) => setNewDocument({ ...newDocument, title: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Type
+                </label>
+                <select
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={newDocument.type}
+                  onChange={(e) => setNewDocument({ ...newDocument, type: e.target.value })}
+                >
+                  <option value="insurance">Insurance Certificate</option>
+                  <option value="financial">Financial Report</option>
+                </select>
+              </div>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Unit Number
+                </label>
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={newDocument.unitNumber}
+                  onChange={(e) => setNewDocument({ ...newDocument, unitNumber: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  File
+                </label>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  onChange={(e) => setNewDocument({ ...newDocument, file: e.target.files[0] })}
+                  required
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <button
+                  type="button"
+                  onClick={() => setShowUploadModal(false)}
+                  className="px-4 py-2 border rounded-md hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                >
+                  Upload
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -128,10 +128,10 @@ const Dashboard = () => {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/payments">
+                  <Link href="/finance">
                     <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
                       <FiDollarSign />
-                      <span>Payments</span>
+                      <span>Finance</span>
                     </span>
                   </Link>
                 </li>

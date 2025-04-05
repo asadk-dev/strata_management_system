@@ -1,0 +1,26 @@
+{
+  "funds": {
+    "capitalWorks": {
+      "balance": 0,
+      "transactions": []
+    },
+    "administration": {
+      "balance": 0,
+      "transactions": []
+    }
+  },
+  "userBalances": {
+    "user1": {
+      "balance": 1000,
+      "levies": []
+    },
+    "admin": {
+      "balance": 0,
+      "levies": []
+    },
+    "sample": {
+      "balance": 500,
+      "levies": []
+    }
+  }
+}

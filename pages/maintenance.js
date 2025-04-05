@@ -77,8 +77,19 @@ const Maintenance = () => {
     }
   };
 
+  const [chargeAmount, setChargeAmount] = useState('');
+  const [showChargeModal, setShowChargeModal] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState(null);
+
   const handleStatusUpdate = async (id, newStatus) => {
     try {
+      // If status is being set to completed, show charge modal first
+      if (newStatus === 'completed') {
+        setSelectedRequestId(id);
+        setShowChargeModal(true);
+        return;
+      }
+
       const response = await fetch(`/api/maintenance/${id}`, {
         method: 'PATCH',
         headers: {
@@ -91,6 +102,37 @@ const Maintenance = () => {
       if (!response.ok) throw new Error('Failed to update status');
       const data = await response.json();
       setRequests(requests.map(req => req.id === id ? data : req));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  const handleChargeSubmit = async () => {
+    try {
+      const charge = parseFloat(chargeAmount);
+      if (isNaN(charge) || charge < 0) {
+        setError('Please enter a valid charge amount');
+        return;
+      }
+
+      const response = await fetch(`/api/maintenance/${selectedRequestId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        },
+        body: JSON.stringify({ 
+          status: 'completed',
+          charge: charge
+        })
+      });
+
+      if (!response.ok) throw new Error('Failed to update status');
+      const data = await response.json();
+      setRequests(requests.map(req => req.id === selectedRequestId ? data : req));
+      setShowChargeModal(false);
+      setChargeAmount('');
+      setSelectedRequestId(null);
     } catch (err) {
       setError(err.message);
     }
@@ -234,6 +276,47 @@ const Maintenance = () => {
           </table>
         </div>
       </main>
+
+      {/* Charge Modal */}
+      {showChargeModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-2xl font-bold mb-4">Set Maintenance Charge</h2>
+            <div className="mb-4">
+              <label className="block text-gray-700 text-sm font-bold mb-2">
+                Charge Amount ($)
+              </label>
+              <input
+                type="number"
+                className="w-full px-3 py-2 border rounded-md"
+                value={chargeAmount}
+                onChange={(e) => setChargeAmount(e.target.value)}
+                min="0"
+                step="0.01"
+                required
+              />
+            </div>
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => {
+                  setShowChargeModal(false);
+                  setChargeAmount('');
+                  setSelectedRequestId(null);
+                }}
+                className="px-4 py-2 border rounded-md hover:bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleChargeSubmit}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Create Request Modal */}
       {showCreateModal && (

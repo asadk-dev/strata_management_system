@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
+import { getUser } from '../../utils/auth';
 
 const maintenanceFile = path.join(process.cwd(), 'data', 'maintenance.json');
 
@@ -28,21 +29,6 @@ const writeMaintenanceData = (data) => {
   } catch (error) {
     console.error('Error writing maintenance data:', error);
     throw new Error('Failed to save maintenance data');
-  }
-};
-
-// Helper function to get user from request
-const getUser = (req) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) return null;
-
-  try {
-    const token = authHeader.split(' ')[1];
-    const user = JSON.parse(atob(token));
-    return user;
-  } catch (error) {
-    console.error('Auth error:', error);
-    return null;
   }
 };
 

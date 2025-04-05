@@ -1,8 +1,36 @@
 {
   "funds": {
     "capitalWorks": {
-      "balance": 0,
-      "transactions": []
+      "balance": 800,
+      "transactions": [
+        {
+          "id": "levy_1",
+          "description": "Levy payment for Leaking Tap Charge",
+          "amount": 400,
+          "type": "credit",
+          "date": "2025-04-05T07:00:26.334Z",
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        },
+        {
+          "id": "levy_2",
+          "description": "Levy payment for Paint Charge",
+          "amount": 300,
+          "type": "credit",
+          "date": "2025-04-05T06:00:00.000Z",
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        },
+        {
+          "id": "levy_3",
+          "description": "Levy payment for Test Charge",
+          "amount": 100,
+          "type": "credit",
+          "date": "2025-04-05T07:30:00.000Z",
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        }
+      ]
     },
     "administration": {
       "balance": 0,
@@ -12,7 +40,26 @@
   "userBalances": {
     "user1": {
       "balance": 1000,
-      "levies": []
+      "levies": [
+        {
+          "id": "levy_1",
+          "amount": 400,
+          "status": "paid",
+          "paidAt": "2025-04-05T07:00:26.334Z"
+        },
+        {
+          "id": "levy_2",
+          "amount": 300,
+          "status": "paid",
+          "paidAt": "2025-04-05T06:00:00.000Z"
+        },
+        {
+          "id": "levy_3",
+          "amount": 100,
+          "status": "paid",
+          "paidAt": "2025-04-05T07:30:00.000Z"
+        }
+      ]
     },
     "admin": {
       "balance": 0,

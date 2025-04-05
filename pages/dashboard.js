@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import ProtectedRoute from '../components/ProtectedRoute';
-import { FiUsers, FiFileText, FiTool, FiDollarSign, FiMessageSquare } from 'react-icons/fi';
+import { FiUsers, FiFileText, FiTool, FiDollarSign, FiMessageSquare, FiLogOut } from 'react-icons/fi';
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -73,7 +73,6 @@ const Dashboard = () => {
           </div>
           <nav>
             <ul className="flex space-x-4 items-center">
-              <li><Link href="/">Home</Link></li>
               {user?.role === 'admin' && (
                 <li>
                   <Link href="/admin/users">
@@ -84,11 +83,11 @@ const Dashboard = () => {
               <li><Link href="/about">About</Link></li>
               <li><Link href="/contact">Contact</Link></li>
               <li>
-                <button 
+                <button
                   onClick={logout}
-                  className="bg-red-500 px-4 py-2 rounded hover:bg-red-600"
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center"
                 >
-                  Logout
+                  <FiLogOut className="mr-2" /> Logout
                 </button>
               </li>
             </ul>

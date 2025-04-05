@@ -11,13 +11,19 @@ const Maintenance = () => {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
+  const [selectedPriority, setSelectedPriority] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [newRequest, setNewRequest] = useState({
     title: '',
     description: '',
     priority: 'medium',
+    status: 'pending',
     unitNumber: user?.role === 'user' ? user.unitNumber : ''
   });
+  const [activeTab, setActiveTab] = useState('current');
+  const [chargeAmount, setChargeAmount] = useState('');
+  const [showChargeModal, setShowChargeModal] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState(null);
 
   useEffect(() => {
     fetchRequests();
@@ -56,6 +62,7 @@ const Maintenance = () => {
         },
         body: JSON.stringify({
           ...newRequest,
+          status: 'pending', // Explicitly set initial status
           createdBy: user.username,
           name: user.name,
           unitNumber: user.role === 'user' ? user.unitNumber : newRequest.unitNumber
@@ -70,16 +77,13 @@ const Maintenance = () => {
         title: '', 
         description: '', 
         priority: 'medium',
+        status: 'pending',
         unitNumber: user?.role === 'user' ? user.unitNumber : ''
       });
     } catch (err) {
       setError(err.message);
     }
   };
-
-  const [chargeAmount, setChargeAmount] = useState('');
-  const [showChargeModal, setShowChargeModal] = useState(false);
-  const [selectedRequestId, setSelectedRequestId] = useState(null);
 
   const handleStatusUpdate = async (id, newStatus) => {
     try {
@@ -96,7 +100,11 @@ const Maintenance = () => {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({ 
+          status: newStatus,
+          // For cancelled requests, no charge or payment needed
+          ...(newStatus === 'cancelled' && { charge: null, paid: false })
+        })
       });
 
       if (!response.ok) throw new Error('Failed to update status');
@@ -123,13 +131,27 @@ const Maintenance = () => {
         },
         body: JSON.stringify({ 
           status: 'completed',
-          charge: charge
+          charge: charge,
+          paid: false
         })
       });
 
       if (!response.ok) throw new Error('Failed to update status');
       const data = await response.json();
-      setRequests(requests.map(req => req.id === selectedRequestId ? data : req));
+      
+      // Update the request in the state
+      setRequests(requests.map(req => {
+        if (req.id === selectedRequestId) {
+          return {
+            ...req,
+            status: 'completed',
+            charge: charge,
+            paid: false
+          };
+        }
+        return req;
+      }));
+      
       setShowChargeModal(false);
       setChargeAmount('');
       setSelectedRequestId(null);
@@ -159,121 +181,225 @@ const Maintenance = () => {
     setShowDetailsModal(true);
   };
 
-  const filteredRequests = requests.filter(req => 
-    selectedStatus === 'all' || req.status === selectedStatus
+  const renderTabs = () => (
+    <div className="border-b border-gray-200">
+      <nav className="-mb-px flex">
+        <button
+          onClick={() => setActiveTab('current')}
+          className={`px-4 py-3 text-sm font-medium ${
+            activeTab === 'current' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          Current Requests
+        </button>
+        <button
+          onClick={() => setActiveTab('charged')}
+          className={`px-4 py-3 text-sm font-medium ${
+            activeTab === 'charged' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          Charged
+        </button>
+        <button
+          onClick={() => setActiveTab('previous')}
+          className={`px-4 py-3 text-sm font-medium ${
+            activeTab === 'previous' ? 'bg-gray-100 text-gray-900' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          Previous Requests
+        </button>
+      </nav>
+    </div>
   );
+
+  const filterRequests = () => {
+    return requests.filter(request => {
+      if (!request || !request.status) return false;
+
+      switch (activeTab) {
+        case 'current':
+          return request.status === 'pending' || request.status === 'in_progress';
+        case 'charged':
+          return request.status === 'completed' && request.charge > 0 && !request.paid;
+        case 'previous':
+          // Show both completed (paid) and cancelled requests
+          return request.status === 'cancelled' || (request.status === 'completed' && request.paid === true);
+        default:
+          return false;
+      }
+    });
+  };
+
+  const renderRequest = (request) => {
+    return (
+      <tr key={request.id} className="hover:bg-gray-50">
+        <td className="px-6 py-4 whitespace-nowrap">
+          <div className="text-sm font-medium text-gray-900">
+            {request.title}
+          </div>
+          <div className="text-sm text-gray-500">
+            {request.unitNumber}
+          </div>
+        </td>
+        <td className="px-6 py-4 whitespace-nowrap">
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            request.priority === 'high' ? 'bg-red-100 text-red-800' :
+            request.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+            'bg-green-100 text-green-800'
+          }`}>
+            {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)}
+          </span>
+        </td>
+        <td className="px-6 py-4 whitespace-nowrap">
+          {user.role === 'admin' ? (
+            <select
+              value={request.status}
+              onChange={(e) => handleStatusUpdate(request.id, e.target.value)}
+              className="border rounded px-2 py-1 text-sm"
+            >
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          ) : (
+            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              request.status === 'completed' ? 'bg-green-100 text-green-800' :
+              request.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+              request.status === 'cancelled' ? 'bg-gray-100 text-gray-800' :
+              'bg-red-100 text-red-800'
+            }`}>
+              {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+            </span>
+          )}
+        </td>
+        <td className="px-6 py-4 whitespace-nowrap">
+          <div className="text-sm text-gray-900">
+            {request.name}
+          </div>
+          <div className="text-sm text-gray-500">
+            {request.createdAt.split('T')[0]}
+          </div>
+        </td>
+        {request.status === 'completed' && (
+          <td className="px-6 py-4 whitespace-nowrap">
+            <div className="text-sm text-gray-900">
+              {request.paid ? (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  Paid - ${request.charge}
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                  Unpaid - ${request.charge}
+                </span>
+              )}
+            </div>
+          </td>
+        )}
+        <td className="px-6 py-4 whitespace-nowrap">
+          <button
+            onClick={() => showDetails(request)}
+            className="text-blue-600 hover:text-blue-900 mr-4"
+          >
+            View
+          </button>
+          {(user.role === 'admin' || request.createdBy === user.email) && (
+            <button
+              onClick={() => handleDelete(request.id)}
+              className="text-red-600 hover:text-red-900"
+            >
+              Delete
+            </button>
+          )}
+        </td>
+      </tr>
+    );
+  };
 
   if (loading) return <div className="text-center p-4">Loading...</div>;
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50">
       <Head>
         <title>Maintenance Requests - Building Management</title>
-        <meta name="description" content="View and manage maintenance requests" />
       </Head>
 
-      <header className="bg-blue-600 text-white p-4">
-        <Link href="/" className="text-2xl font-bold">Start Building Management</Link>
+      <header className="bg-blue-600 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex">
+              <div className="flex-shrink-0 flex items-center">
+                <Link href="/" className="text-2xl font-bold">Start Building Management</Link>
+              </div>
+            </div>
+          </div>
+        </div>
       </header>
 
-      <main className="container mx-auto p-6">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold">Maintenance Requests</h1>
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-          >
-            Create Request
-          </button>
+          <h1 className="text-2xl font-semibold">Maintenance Requests</h1>
+          {user.role === 'admin' && (
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+            >
+              New Request
+            </button>
+          )}
         </div>
 
-        <div className="mb-6">
-          <select
-            className="border rounded-md px-4 py-2"
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-          >
-            <option value="all">All Statuses</option>
-            <option value="open">Open</option>
-            <option value="in_progress">In Progress</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+        <div className="flex gap-4 mb-6">
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Priority</label>
+            <select
+              value={selectedPriority}
+              onChange={(e) => setSelectedPriority(e.target.value)}
+              className="w-full border rounded px-2 py-1 text-sm"
+            >
+              <option value="all">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Status</label>
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="w-full border rounded px-2 py-1 text-sm"
+            >
+              <option value="all">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="charged">Charged</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
         </div>
 
-        <div className="bg-white shadow-md rounded-lg overflow-hidden">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredRequests.map((request) => (
-                <tr key={request.id}>
-                  <td className="px-6 py-4">
-                    <div className="text-sm font-medium text-gray-900">{request.title}</div>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">Unit {request.unitNumber}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                      ${request.priority === 'high' ? 'bg-red-100 text-red-800' : 
-                        request.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' : 
-                        'bg-green-100 text-green-800'}`}>
-                      {request.priority.charAt(0).toUpperCase() + request.priority.slice(1)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    {user?.role === 'admin' ? (
-                      <select
-                        value={request.status}
-                        onChange={(e) => handleStatusUpdate(request.id, e.target.value)}
-                        className="border rounded px-2 py-1 text-sm"
-                      >
-                        <option value="open">Open</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
-                      </select>
-                    ) : (
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                        ${request.status === 'completed' ? 'bg-green-100 text-green-800' : 
-                          request.status === 'in_progress' ? 'bg-blue-100 text-blue-800' : 
-                          request.status === 'cancelled' ? 'bg-gray-100 text-gray-800' : 
-                          'bg-yellow-100 text-yellow-800'}`}>
-                        {request.status.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
-                    {new Date(request.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 text-sm space-x-2">
-                    <button
-                      onClick={() => showDetails(request)}
-                      className="text-blue-600 hover:text-blue-900"
-                    >
-                      Details
-                    </button>
-                    {(user?.role === 'admin' || request.createdBy === user?.email) && (
-                      <button
-                        onClick={() => handleDelete(request.id)}
-                        className="text-red-600 hover:text-red-900"
-                      >
-                        Delete
-                      </button>
-                    )}
-                  </td>
+        <div className="bg-white shadow rounded-lg overflow-hidden">
+          {renderTabs()}
+          <div className="p-6">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead>
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {filterRequests().map((request) => renderRequest(request))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </main>
 

@@ -1,0 +1,68 @@
+{
+  "levies": [
+    {
+      "id": "levy_1",
+      "maintenanceId": "e1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "title": "Leaking Tap Charge",
+      "description": "Maintenance charge for Leaking Tap repair",
+      "unitNumber": "101",
+      "amount": 400,
+      "status": "paid",
+      "chargedBy": "admin1",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T06:19:32.687Z",
+      "dueDate": "2025-05-05T06:19:32.687Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T07:00:26.334Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_2",
+      "maintenanceId": "4e5f6a7b-8c9d-0e1f-2a3b-4c5d6e7f8a9b",
+      "title": "Paint Charge",
+      "description": "Maintenance charge for exterior painting",
+      "unitNumber": "101",
+      "amount": 300,
+      "status": "paid",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T05:25:13.058Z",
+      "dueDate": "2025-05-05T05:25:13.058Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T06:00:00.000Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_3",
+      "maintenanceId": "5f6a7b8c-9d0e-1f2a-3b4c-5d6e7f8a9b0c",
+      "title": "Test Charge",
+      "description": "Maintenance charge for test request",
+      "unitNumber": "101",
+      "amount": 100,
+      "status": "paid",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T07:01:01.945Z",
+      "dueDate": "2025-05-05T07:01:01.945Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T07:30:00.000Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_4",
+      "maintenanceId": "6a7b8c9d-0e1f-2a3b-4c5d-6e7f8a9b0c1d",
+      "title": "New Test Charge",
+      "description": "Maintenance charge for new test request",
+      "unitNumber": "101",
+      "amount": 200,
+      "status": "pending",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T08:31:07.456Z",
+      "dueDate": "2025-05-05T08:31:07.456Z"
+    }
+  ]
+}

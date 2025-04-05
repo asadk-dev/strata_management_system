@@ -72,11 +72,40 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Invalid status' });
       }
 
+      // Update the request
       const updatedRequest = {
         ...request,
         status,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        charge: req.body.charge // Add charge amount when completing maintenance
       };
+
+      // If status is being changed to completed and there's a charge, create a levy
+      if (status === 'completed' && req.body.charge) {
+        const financeFilePath = path.join(process.cwd(), 'data', 'finance.json');
+        const financeData = JSON.parse(fs.readFileSync(financeFilePath, 'utf8'));
+        
+        // Find the user by unit number
+        const targetUser = Object.entries(financeData.userBalances).find(([_, userData]) => 
+          userData.unitNumber === request.unitNumber
+        );
+
+        if (targetUser) {
+          const [username] = targetUser;
+          const levy = {
+            id: uuidv4(),
+            maintenanceId: request.id,
+            amount: parseFloat(req.body.charge),
+            status: 'pending',
+            description: `Maintenance charge for: ${request.title}`,
+            createdAt: new Date().toISOString(),
+            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
+          };
+
+          financeData.userBalances[username].levies.push(levy);
+          fs.writeFileSync(financeFilePath, JSON.stringify(financeData, null, 2));
+        }
+      }
 
       const updatedRequests = requests.map(r => 
         r.id === id ? updatedRequest : r

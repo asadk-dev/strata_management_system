@@ -2,11 +2,13 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/": "pages/index.js",
-  "/dashboard": "pages/dashboard.js",
-  "/api/auth": "pages/api/auth.js",
   "/api/dashboard": "pages/api/dashboard.js",
+  "/dashboard": "pages/dashboard.js",
+  "/": "pages/index.js",
+  "/finance": "pages/finance.js",
   "/maintenance": "pages/maintenance.js",
+  "/api/finance": "pages/api/finance.js",
   "/api/maintenance": "pages/api/maintenance.js",
+  "/api/auth": "pages/api/auth.js",
   "/api/maintenance/[id]": "pages/api/maintenance/[id].js"
 }

@@ -1,0 +1,46 @@
+{
+  "requests": [
+    {
+      "id": "1",
+      "title": "Leaking Tap",
+      "description": "The kitchen sink tap has been leaking continuously for the past two days.",
+      "unitNumber": "101",
+      "priority": "medium",
+      "status": "open",
+      "createdBy": "user@example.com",
+      "createdAt": "2025-04-05T03:44:53.000Z",
+      "updatedAt": "2025-04-05T03:44:53.000Z"
+    },
+    {
+      "id": "2",
+      "title": "AC Not Working",
+      "description": "The air conditioning unit in the living room is not cooling properly.",
+      "unitNumber": "102",
+      "priority": "high",
+      "status": "in_progress",
+      "createdBy": "another@example.com",
+      "createdAt": "2025-04-05T03:44:53.000Z",
+      "updatedAt": "2025-04-05T03:44:53.000Z"
+    },
+    {
+      "id": "dd81e9a9-db7f-4c93-af0e-39c7a77d2610",
+      "title": "Carpet Fix",
+      "description": "The carpet has holes.",
+      "unitNumber": null,
+      "priority": "medium",
+      "status": "open",
+      "createdAt": "2025-04-05T03:57:59.497Z",
+      "updatedAt": "2025-04-05T03:57:59.497Z"
+    },
+    {
+      "id": "4aed3676-922d-46bb-ad3c-912274578598",
+      "title": "Fix paint",
+      "description": "Need to repaint exterior",
+      "unitNumber": "101",
+      "priority": "low",
+      "status": "open",
+      "createdAt": "2025-04-05T04:00:08.778Z",
+      "updatedAt": "2025-04-05T04:00:08.778Z"
+    }
+  ]
+}

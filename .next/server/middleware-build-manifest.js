@@ -30,10 +30,10 @@ globalThis.__BUILD_MANIFEST = {
       "static/chunks/main.js",
       "static/chunks/pages/dashboard.js"
     ],
-    "/documents": [
+    "/maintenance": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
-      "static/chunks/pages/documents.js"
+      "static/chunks/pages/maintenance.js"
     ]
   },
   "ampFirstPages": []

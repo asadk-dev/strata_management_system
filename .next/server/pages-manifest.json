@@ -2,10 +2,10 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
+  "/api/auth": "pages/api/auth.js",
   "/": "pages/index.js",
   "/dashboard": "pages/dashboard.js",
   "/api/dashboard": "pages/api/dashboard.js",
-  "/documents": "pages/documents.js",
-  "/api/auth": "pages/api/auth.js",
-  "/api/documents": "pages/api/documents.js"
+  "/maintenance": "pages/maintenance.js",
+  "/api/maintenance": "pages/api/maintenance.js"
 }

@@ -18,6 +18,7 @@ const Maintenance = () => {
     priority: 'medium',
     unitNumber: user?.role === 'user' ? user.unitNumber : ''
   });
+  const [activeTab, setActiveTab] = useState('current');
 
   useEffect(() => {
     fetchRequests();
@@ -159,9 +160,13 @@ const Maintenance = () => {
     setShowDetailsModal(true);
   };
 
-  const filteredRequests = requests.filter(req => 
-    selectedStatus === 'all' || req.status === selectedStatus
-  );
+  const filteredRequests = requests.filter(request => {
+    if (activeTab === 'current') {
+      return request.status !== 'completed';
+    } else {
+      return request.status === 'completed';
+    }
+  });
 
   if (loading) return <div className="text-center p-4">Loading...</div>;
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
@@ -180,6 +185,20 @@ const Maintenance = () => {
       <main className="container mx-auto p-6">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold">Maintenance Requests</h1>
+          <div className="flex space-x-4 mb-4">
+            <button
+              onClick={() => setActiveTab('current')}
+              className={`px-4 py-2 rounded-lg ${activeTab === 'current' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
+            >
+              Current Requests
+            </button>
+            <button
+              onClick={() => setActiveTab('previous')}
+              className={`px-4 py-2 rounded-lg ${activeTab === 'previous' ? 'bg-blue-600 text-white' : 'bg-gray-200'}`}
+            >
+              Previous Requests
+            </button>
+          </div>
           <button
             onClick={() => setShowCreateModal(true)}
             className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
@@ -252,7 +271,14 @@ const Maintenance = () => {
                     )}
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-500">
-                    {new Date(request.createdAt).toLocaleDateString()}
+                    <p className="text-sm text-gray-500 mb-2">
+                      Created: {new Date(request.createdAt).toLocaleDateString()}
+                    </p>
+                    {request.charge && (
+                      <p className="text-sm font-semibold text-green-600 mb-2">
+                        Charged: ${request.charge}
+                      </p>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-sm space-x-2">
                     <button

@@ -11,6 +11,8 @@ const Finance = () => {
   const [error, setError] = useState(null);
   const [showDepositModal, setShowDepositModal] = useState(false);
   const [amount, setAmount] = useState('');
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [showUserModal, setShowUserModal] = useState(false);
 
   useEffect(() => {
     fetchFinanceData();
@@ -107,53 +109,112 @@ const Finance = () => {
 
           {user?.role === 'admin' ? (
             // Admin View
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
+              {/* User Management Section */}
               <div className="bg-white p-6 rounded-lg shadow-md">
-                <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
-                <p className="text-3xl font-bold text-blue-600">
-                  ${financeData.funds.capitalWorks.balance.toFixed(2)}
-                </p>
-                <div className="mt-4">
-                  <h3 className="font-semibold mb-2">Recent Transactions</h3>
-                  <div className="max-h-60 overflow-y-auto">
-                    {financeData.funds.capitalWorks.transactions.map(transaction => (
-                      <div key={transaction.id} className="border-b py-2">
-                        <div className="flex justify-between">
-                          <span>{transaction.description}</span>
-                          <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
-                            {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
-                          </span>
+                <h2 className="text-xl font-semibold mb-4">User Accounts</h2>
+                <div className="space-y-4">
+                  {Object.entries(financeData.userBalances).map(([username, userData]) => (
+                    <div key={username} className="border-b pb-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <h3 className="font-semibold">{username}</h3>
+                          <p className="text-sm text-gray-500">
+                            Balance: ${userData.balance.toFixed(2)}
+                          </p>
                         </div>
-                        <div className="text-sm text-gray-500">
-                          {new Date(transaction.date).toLocaleDateString()}
-                        </div>
+                        <button
+                          onClick={() => {
+                            setSelectedUser(username);
+                            setShowUserModal(true);
+                          }}
+                          className="bg-blue-600 text-white px-4 py-1 rounded-md hover:bg-blue-700 text-sm"
+                        >
+                          Manage Account
+                        </button>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-lg shadow-md">
-                <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
-                <p className="text-3xl font-bold text-blue-600">
-                  ${financeData.funds.administration.balance.toFixed(2)}
-                </p>
-                <div className="mt-4">
-                  <h3 className="font-semibold mb-2">Recent Transactions</h3>
-                  <div className="max-h-60 overflow-y-auto">
-                    {financeData.funds.administration.transactions.map(transaction => (
-                      <div key={transaction.id} className="border-b py-2">
-                        <div className="flex justify-between">
-                          <span>{transaction.description}</span>
-                          <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
-                            {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="text-sm text-gray-500">
-                          {new Date(transaction.date).toLocaleDateString()}
+              {/* Charged Levies Section */}
+              <div className="bg-white p-6 rounded-lg shadow-md mb-6">
+                <h2 className="text-xl font-semibold mb-4">All Charged Levies</h2>
+                <div className="space-y-4">
+                  {Object.entries(financeData.userBalances).flatMap(([username, userData]) =>
+                    userData.levies.map(levy => (
+                      <div key={levy.id} className="border-b pb-4">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <h3 className="font-semibold">{username}</h3>
+                            <p className="text-sm text-gray-600">{levy.description}</p>
+                            <p className="text-sm text-gray-500">
+                              Due: {new Date(levy.dueDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
+                              ${levy.amount.toFixed(2)}
+                            </p>
+                            <p className="text-sm text-gray-500">Status: {levy.status}</p>
+                          </div>
                         </div>
                       </div>
-                    ))}
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Funds Section */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white p-6 rounded-lg shadow-md">
+                  <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
+                  <p className="text-3xl font-bold text-blue-600">
+                    ${financeData.funds.capitalWorks.balance.toFixed(2)}
+                  </p>
+                  <div className="mt-4">
+                    <h3 className="font-semibold mb-2">Recent Transactions</h3>
+                    <div className="max-h-60 overflow-y-auto">
+                      {financeData.funds.capitalWorks.transactions.map(transaction => (
+                        <div key={transaction.id} className="border-b py-2">
+                          <div className="flex justify-between">
+                            <span>{transaction.description}</span>
+                            <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
+                              {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
+                            </span>
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {new Date(transaction.date).toLocaleDateString()}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-6 rounded-lg shadow-md">
+                  <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
+                  <p className="text-3xl font-bold text-blue-600">
+                    ${financeData.funds.administration.balance.toFixed(2)}
+                  </p>
+                  <div className="mt-4">
+                    <h3 className="font-semibold mb-2">Recent Transactions</h3>
+                    <div className="max-h-60 overflow-y-auto">
+                      {financeData.funds.administration.transactions.map(transaction => (
+                        <div key={transaction.id} className="border-b py-2">
+                          <div className="flex justify-between">
+                            <span>{transaction.description}</span>
+                            <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
+                              {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
+                            </span>
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {new Date(transaction.date).toLocaleDateString()}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -209,6 +270,44 @@ const Finance = () => {
           )}
         </div>
       </main>
+
+      {/* User Management Modal */}
+      {showUserModal && selectedUser && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h2 className="text-2xl font-bold mb-4">Manage User Account: {selectedUser}</h2>
+            <div className="mb-4">
+              <h3 className="font-semibold mb-2">Current Balance: ${financeData.userBalances[selectedUser].balance.toFixed(2)}</h3>
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-semibold mb-2">Pending Levies</h4>
+                  {financeData.userBalances[selectedUser].levies
+                    .filter(levy => levy.status === 'pending')
+                    .map(levy => (
+                      <div key={levy.id} className="border-b pb-2 mb-2">
+                        <p>{levy.description}</p>
+                        <p className="text-sm text-gray-600">Amount: ${levy.amount.toFixed(2)}</p>
+                        <p className="text-sm text-gray-600">Due: {new Date(levy.dueDate).toLocaleDateString()}</p>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => {
+                  setShowUserModal(false);
+                  setSelectedUser(null);
+                }}
+                className="px-4 py-2 border rounded-md hover:bg-gray-100"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Deposit/Withdraw Modal */}
       {showDepositModal && (

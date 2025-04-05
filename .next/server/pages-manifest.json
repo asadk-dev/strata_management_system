@@ -2,11 +2,14 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
+  "/forum": "pages/forum.js",
+  "/api/forums": "pages/api/forums.js",
+  "/api/forums/[id]": "pages/api/forums/[id].js",
+  "/forums/[id]": "pages/forums/[id].js",
   "/": "pages/index.js",
+  "/api/auth": "pages/api/auth.js",
   "/dashboard": "pages/dashboard.js",
   "/maintenance": "pages/maintenance.js",
-  "/api/auth": "pages/api/auth.js",
   "/api/dashboard": "pages/api/dashboard.js",
-  "/admin/users": "pages/admin/users.js",
-  "/api/users": "pages/api/users.js"
+  "/documents": "pages/documents.js"
 }

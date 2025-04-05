@@ -1,0 +1,43 @@
+{
+  "forums": [
+    {
+      "id": "unique-id",
+      "title": "Forum Title",
+      "content": "Forum content",
+      "authorId": "user-id",
+      "createdAt": "timestamp",
+      "updatedAt": "timestamp",
+      "comments": [
+        {
+          "id": "comment-id",
+          "content": "Comment content",
+          "authorId": "user-id",
+          "createdAt": "timestamp"
+        }
+      ]
+    },
+    {
+      "id": "2cba0e9e-fd1c-4842-9e0c-5af7ac1c46ec",
+      "title": "Admin Post",
+      "content": "Welcome to our new Strata Management System. Our development team have now just implemented a forum feature to comment with other members!",
+      "category": "Improvements",
+      "authorId": "admin",
+      "createdAt": "2025-04-05T01:11:25.653Z",
+      "updatedAt": "2025-04-05T01:13:05.347Z",
+      "comments": [
+        {
+          "id": "b73793ca-64a6-4825-bc9e-40be79d14dcc",
+          "content": "Testing our comment feature...",
+          "authorId": "admin",
+          "createdAt": "2025-04-05T01:11:42.430Z"
+        },
+        {
+          "id": "8289876a-2d4d-4c0f-8a84-391d0438ed95",
+          "content": "That's great to hear!",
+          "authorId": "user1",
+          "createdAt": "2025-04-05T01:13:05.347Z"
+        }
+      ]
+    }
+  ]
+}

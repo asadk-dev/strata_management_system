@@ -30,10 +30,25 @@ globalThis.__BUILD_MANIFEST = {
       "static/chunks/main.js",
       "static/chunks/pages/dashboard.js"
     ],
+    "/documents": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/documents.js"
+    ],
     "/finance": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
       "static/chunks/pages/finance.js"
+    ],
+    "/forum": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/forum.js"
+    ],
+    "/forums/[id]": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/forums/[id].js"
     ],
     "/maintenance": [
       "static/chunks/webpack.js",

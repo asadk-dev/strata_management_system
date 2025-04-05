@@ -7,7 +7,8 @@
       "unitNumber": "101",
       "priority": "medium",
       "status": "completed",
-      "createdBy": "user@example.com",
+      "createdBy": "user1",
+      "name": "Regular User",
       "createdAt": "2025-04-05T03:44:53.000Z",
       "updatedAt": "2025-04-05T06:19:32.687Z",
       "charge": 400
@@ -19,7 +20,8 @@
       "unitNumber": "102",
       "priority": "high",
       "status": "in_progress",
-      "createdBy": "another@example.com",
+      "createdBy": "sample",
+      "name": "Sample User",
       "createdAt": "2025-04-05T03:44:53.000Z",
       "updatedAt": "2025-04-05T06:08:54.977Z"
     },
@@ -27,9 +29,11 @@
       "id": "dd81e9a9-db7f-4c93-af0e-39c7a77d2610",
       "title": "Carpet Fix",
       "description": "The carpet has holes.",
-      "unitNumber": null,
+      "unitNumber": "101",
       "priority": "medium",
       "status": "open",
+      "createdBy": "user1",
+      "name": "Regular User",
       "createdAt": "2025-04-05T03:57:59.497Z",
       "updatedAt": "2025-04-05T03:57:59.497Z"
     },
@@ -52,11 +56,50 @@
       "description": "testing...",
       "unitNumber": "101",
       "priority": "high",
-      "status": "open",
+      "status": "completed",
       "createdBy": "user1",
       "name": "Regular User",
       "createdAt": "2025-04-05T04:09:16.785Z",
-      "updatedAt": "2025-04-05T04:09:16.785Z"
+      "updatedAt": "2025-04-05T07:01:01.945Z",
+      "charge": 100
+    },
+    {
+      "id": "8ceff3ae-f11e-4203-89bf-a054ac448403",
+      "title": "New test",
+      "description": "Testing",
+      "unitNumber": "101",
+      "priority": "medium",
+      "status": "charged",
+      "createdBy": "user1",
+      "name": "Regular User",
+      "createdAt": "2025-04-05T07:09:33.892Z",
+      "updatedAt": "2025-04-05T08:31:07.456Z",
+      "charge": 200,
+      "chargeDate": "2025-04-05T08:31:07.456Z"
+    },
+    {
+      "id": "f60af172-93b8-4462-afa4-3bed50982fb3",
+      "title": "Second request",
+      "description": "iojg",
+      "unitNumber": "101",
+      "priority": "low",
+      "status": "open",
+      "createdBy": "user1",
+      "name": "Regular User",
+      "createdAt": "2025-04-05T07:09:48.014Z",
+      "updatedAt": "2025-04-05T07:09:48.015Z"
+    },
+    {
+      "id": "b99a8f4b-669f-4ff9-973f-2c4748e7be8d",
+      "title": "Tap Fix",
+      "description": "Leaking",
+      "unitNumber": "101",
+      "priority": "high",
+      "status": "charged",
+      "createdBy": "admin",
+      "name": "Admin User",
+      "createdAt": "2025-04-05T08:39:17.300Z",
+      "updatedAt": "2025-04-05T08:39:28.869Z"
     }
   ]
 }

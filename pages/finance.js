@@ -132,18 +132,19 @@ const Finance = () => {
               <div key={levy.id} className="border-b pb-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h3 className="font-semibold">{levy.createdBy}</h3>
+                    <h3 className="font-semibold">
+                      Unit {levy.unitNumber} | Charged to: {levy.chargedTo}
+                    </h3>
                     <p className="text-sm text-gray-600">{levy.description}</p>
                     <p className="text-sm text-gray-500">
                       Created: {new Date(levy.createdAt).toLocaleDateString()}
                       {' | '}
                       Due: {new Date(levy.dueDate).toLocaleDateString()}
                     </p>
-                    {levy.maintenanceId && (
-                      <p className="text-xs text-gray-400 mt-1">
-                        Maintenance Request ID: {levy.maintenanceId}
-                      </p>
-                    )}
+                    <p className="text-xs text-gray-400 mt-1">
+                      Charged By: {levy.chargedBy}
+                      {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
+                    </p>
                   </div>
                   <div className="text-right">
                     <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
@@ -164,12 +165,15 @@ const Finance = () => {
 
   // Pending Levies Section for Users
   const renderPendingLevies = () => {
-    // Filter levies for current user
+    // Filter levies for current user with comprehensive logic
     const userLevies = levies
-      .filter(levy => 
-        levy.status === 'pending' && 
-        (levy.createdBy === user.username || levy.unitNumber === user.unitNumber)
-      )
+      .filter(levy => {
+        const isPending = levy.status === 'pending';
+        const isUnitPrimaryContact = levy.chargedTo === user.username;
+        const isUserUnit = levy.unitNumber === user.unitNumber;
+        
+        return isPending && (isUnitPrimaryContact || isUserUnit);
+      })
       .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
     return (
@@ -181,18 +185,20 @@ const Finance = () => {
               <div key={levy.id} className="border-b pb-4">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <h3 className="font-semibold">{levy.title || 'Maintenance Levy'}</h3>
+                    <h3 className="font-semibold">
+                      {levy.title || 'Maintenance Levy'} 
+                      <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
+                    </h3>
                     <p className="text-sm text-gray-600">{levy.description}</p>
                     <p className="text-sm text-gray-500">
                       Created: {new Date(levy.createdAt).toLocaleDateString()}
                       {' | '}
                       Due: {new Date(levy.dueDate).toLocaleDateString()}
                     </p>
-                    {levy.maintenanceId && (
-                      <p className="text-xs text-gray-400 mt-1">
-                        Maintenance Request ID: {levy.maintenanceId}
-                      </p>
-                    )}
+                    <p className="text-xs text-gray-400 mt-1">
+                      Charged By: {levy.chargedBy}
+                      {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
+                    </p>
                   </div>
                   <div className="text-right">
                     <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>

@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
 const financeFilePath = path.join(process.cwd(), 'data', 'finance.json');
+const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
 
 // Helper function to read levies data
 const getLeviesData = () => {
@@ -54,18 +55,49 @@ export default async function handler(req, res) {
     if (user.role === 'admin') {
       return res.status(200).json(leviesData.levies);
     } else {
-      const userLevies = leviesData.levies.filter(
-        levy => levy.createdBy === user.username || levy.unitNumber === user.unitNumber
-      );
+      // Comprehensive levy filtering for users
+      const userLevies = leviesData.levies.filter(levy => {
+        // Check if levy is pending
+        const isPending = levy.status === 'pending';
+        
+        // Check if user is the primary contact for the unit
+        const isUnitPrimaryContact = levy.chargedTo === user.username;
+        
+        // Check if levy is for user's unit
+        const isUserUnit = levy.unitNumber === user.unitNumber;
+        
+        return isPending && (isUnitPrimaryContact || isUserUnit);
+      });
+      
       return res.status(200).json(userLevies);
     }
   } else if (req.method === 'POST' && user.role === 'admin') {
     // Create a new levy
     try {
-      const { maintenanceId, title, description, unitNumber, amount, createdBy } = req.body;
+      const { 
+        maintenanceId, 
+        title, 
+        description, 
+        unitNumber, 
+        amount, 
+        chargedTo,  // Explicitly specify who is being charged
+        dueDate     // Optional custom due date
+      } = req.body;
       
       const leviesData = getLeviesData();
       
+      // Validate chargedTo or use unitNumber
+      const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+      
+      // Find the primary contact for the unit if not specified
+      const primaryContact = usersData.users.find(u => 
+        u.unitNumber === unitNumber && u.primaryContact
+      );
+
+      const finalChargedTo = chargedTo || 
+        (primaryContact ? primaryContact.username : null) || 
+        'unknown';
+
       const newLevy = {
         id: uuidv4(),
         maintenanceId,
@@ -74,9 +106,14 @@ export default async function handler(req, res) {
         unitNumber,
         amount: parseFloat(amount),
         status: 'pending',
-        createdBy,
+        chargedBy: user.username,  // Admin who created the levy
+        chargedTo: finalChargedTo,
         createdAt: new Date().toISOString(),
-        dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
+        dueDate: dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        paymentDetails: {
+          paidAt: null,
+          paidBy: null
+        }
       };
 
       leviesData.levies.push(newLevy);
@@ -102,13 +139,19 @@ export default async function handler(req, res) {
 
       // Check if the user can pay this levy
       const levy = leviesData.levies[levyIndex];
-      if (levy.createdBy !== user.username && levy.unitNumber !== user.unitNumber) {
+      if (
+        levy.chargedTo !== user.username && 
+        levy.unitNumber !== user.unitNumber
+      ) {
         return res.status(403).json({ error: 'Not authorized to pay this levy' });
       }
 
       // Update levy status
       leviesData.levies[levyIndex].status = 'paid';
-      leviesData.levies[levyIndex].paidAt = new Date().toISOString();
+      leviesData.levies[levyIndex].paymentDetails = {
+        paidAt: new Date().toISOString(),
+        paidBy: user.username
+      };
       
       // Update finance data
       const financeData = JSON.parse(fs.readFileSync(financeFilePath, 'utf8'));

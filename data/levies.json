@@ -7,10 +7,62 @@
       "description": "Maintenance charge for Leaking Tap repair",
       "unitNumber": "101",
       "amount": 400,
-      "status": "pending",
-      "createdBy": "user@example.com",
+      "status": "paid",
+      "chargedBy": "admin1",
+      "chargedTo": "user1",
       "createdAt": "2025-04-05T06:19:32.687Z",
-      "dueDate": "2025-05-05T06:19:32.687Z"
+      "dueDate": "2025-05-05T06:19:32.687Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T07:00:26.334Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_2",
+      "maintenanceId": "7d898ca7-9aed-48f5-8504-e5fd128e5af6",
+      "title": "Paint Charge",
+      "description": "Maintenance charge for exterior painting",
+      "unitNumber": "101",
+      "amount": 300,
+      "status": "paid",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T05:25:13.058Z",
+      "dueDate": "2025-05-05T05:25:13.058Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T06:00:00.000Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_3",
+      "maintenanceId": "db7ac433-65de-4417-9534-94b03f540cc8",
+      "title": "Test Charge",
+      "description": "Maintenance charge for test request",
+      "unitNumber": "101",
+      "amount": 100,
+      "status": "paid",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T07:01:01.945Z",
+      "dueDate": "2025-05-05T07:01:01.945Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-05T07:30:00.000Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_4",
+      "maintenanceId": "8ceff3ae-f11e-4203-89bf-a054ac448403",
+      "title": "New Test Charge",
+      "description": "Maintenance charge for new test request",
+      "unitNumber": "101",
+      "amount": 200,
+      "status": "pending",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-05T08:31:07.456Z",
+      "dueDate": "2025-05-05T08:31:07.456Z"
     }
   ]
 }

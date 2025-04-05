@@ -40,6 +40,30 @@ const getUser = (req) => {
   }
 };
 
+// Helper function to get unit's primary contact
+const getUnitPrimaryContact = async (unitNumber) => {
+  try {
+    const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
+    const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+    
+    // Find the primary contact for the unit
+    const primaryContact = usersData.users.find(user => 
+      user.unitNumber === unitNumber && user.primaryContact
+    );
+
+    return primaryContact ? primaryContact.username : null;
+  } catch (error) {
+    console.error('Error finding unit primary contact:', error);
+    return null;
+  }
+};
+
+// Helper function to sanitize username
+const sanitizeUsername = (input) => {
+  // Remove email domains if present
+  return input.includes('@') ? input.split('@')[0] : input;
+};
+
 export default async function handler(req, res) {
   const user = getUser(req);
   if (!user) {
@@ -61,62 +85,115 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     res.status(200).json(request);
-  } else if (req.method === 'PATCH' && user.role === 'admin') {
+  } else if (req.method === 'PATCH') {
     try {
       const { status } = req.body;
       if (!status) {
         return res.status(400).json({ error: 'Status is required' });
       }
 
-      const validStatuses = ['open', 'in_progress', 'completed', 'cancelled'];
+      const validStatuses = ['open', 'in_progress', 'completed', 'cancelled', 'charged'];
       if (!validStatuses.includes(status)) {
         return res.status(400).json({ error: 'Invalid status' });
       }
 
-      // Update the request
-      const updatedRequest = {
-        ...request,
-        status,
-        updatedAt: new Date().toISOString(),
-        charge: req.body.charge // Add charge amount when completing maintenance
-      };
+      // Sanitize createdBy
+      const sanitizedCreatedBy = sanitizeUsername(request.createdBy || user.username);
 
-      // If status is being changed to completed and there's a charge, create a levy
-      if (status === 'completed' && req.body.charge) {
+      // Update createdBy to sanitized username
+      request.createdBy = sanitizedCreatedBy;
+
+      // If status is being changed to charged and there's a charge, create a levy
+      if (status === 'charged' && request.charge) {
         try {
-          const levyResponse = await fetch(`${req.headers.host}/api/levies`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': req.headers.authorization
-            },
-            body: JSON.stringify({
-              maintenanceId: request.id,
-              title: `Maintenance Charge: ${request.title}`,
-              description: `Charge for maintenance request: ${request.title}`,
-              unitNumber: request.unitNumber,
-              amount: req.body.charge,
-              createdBy: request.createdBy
-            })
-          });
-
-          if (!levyResponse.ok) {
-            const errorData = await levyResponse.json();
-            console.error('Failed to create levy:', errorData);
-            // Continue with maintenance update even if levy creation fails
+          // Get unit number from request
+          const unitNumber = request.unitNumber;
+          
+          if (!unitNumber) {
+            throw new Error('Unit number is required for charged requests');
           }
+
+          // Get all users for this unit
+          const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
+          const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+          const unitUsers = usersData.users.filter(user => user.unitNumber === unitNumber);
+
+          if (unitUsers.length === 0) {
+            throw new Error(`No users found for unit ${unitNumber}`);
+          }
+
+          // Create levy for each user in the unit
+          const levies = unitUsers.map(user => ({
+            maintenanceId: request.id,
+            title: `Maintenance Charge: ${request.title}`,
+            description: `Charge for maintenance request: ${request.title}`,
+            unitNumber: unitNumber,
+            amount: request.charge,
+            chargedTo: user.username,
+            dueDate: req.body.dueDate || undefined,
+            status: 'pending'
+          }));
+
+          // Create levies for all users in the unit
+          const levyResponses = await Promise.all(
+            levies.map(levy => 
+              fetch(`${req.headers.host}/api/levies`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': req.headers.authorization
+                },
+                body: JSON.stringify(levy)
+              })
+            )
+          );
+
+          // Check if all levies were created successfully
+          const allSuccess = levyResponses.every(response => response.ok);
+          if (!allSuccess) {
+            const errorData = await Promise.all(
+              levyResponses.map(response => response.json())
+            );
+            console.error('Failed to create one or more levies:', errorData);
+            throw new Error('Failed to create levies');
+          }
+
+          // Update request with charge information
+          const updatedRequest = {
+            ...request,
+            status: 'charged',
+            updatedAt: new Date().toISOString(),
+            chargeDate: new Date().toISOString(),
+            charge: request.charge
+          };
+
+          const updatedRequests = requests.map(r => 
+            r.id === id ? updatedRequest : r
+          );
+
+          writeMaintenanceData({ requests: updatedRequests });
+          res.status(200).json(updatedRequest);
+          
         } catch (error) {
-          console.error('Error creating levy:', error);
-          // Continue with maintenance update even if levy creation fails
+          console.error('Error creating levies:', error);
+          res.status(500).json({ error: error.message });
+          return; // Don't proceed with updating the request if levies failed
         }
+      } else {
+        // For other status changes, just update the status
+        const updatedRequest = {
+          ...request,
+          status,
+          updatedAt: new Date().toISOString()
+        };
+
+        const updatedRequests = requests.map(r => 
+          r.id === id ? updatedRequest : r
+        );
+
+        writeMaintenanceData({ requests: updatedRequests });
+        res.status(200).json(updatedRequest);
       }
-
-      const updatedRequests = requests.map(r => 
-        r.id === id ? updatedRequest : r
-      );
-
-      writeMaintenanceData({ requests: updatedRequests });
-      res.status(200).json(updatedRequest);
     } catch (error) {
       console.error('Error updating maintenance request:', error);
       res.status(500).json({ error: 'Failed to update maintenance request' });

@@ -1,8 +1,16 @@
 {
   "funds": {
     "capitalWorks": {
-      "balance": 0,
-      "transactions": []
+      "balance": 400,
+      "transactions": [
+        {
+          "id": "00a45d68-1a8b-4195-8998-5e00e9f42355",
+          "description": "Levy payment for Leaking Tap Charge",
+          "amount": 400,
+          "type": "credit",
+          "date": "2025-04-05T07:00:26.335Z"
+        }
+      ]
     },
     "administration": {
       "balance": 0,

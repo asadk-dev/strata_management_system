@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { v4 as uuidv4 } from 'uuid';
 
 const maintenanceFile = path.join(process.cwd(), 'data', 'maintenance.json');
 
@@ -82,30 +83,31 @@ export default async function handler(req, res) {
 
       // If status is being changed to completed and there's a charge, create a levy
       if (status === 'completed' && req.body.charge) {
-        const financeFilePath = path.join(process.cwd(), 'data', 'finance.json');
-        const financeData = JSON.parse(fs.readFileSync(financeFilePath, 'utf8'));
-        
-        // Find the user by email (which is the username)
-        const username = request.createdBy;
-        const userBalance = financeData.userBalances[username];
+        try {
+          const levyResponse = await fetch(`${req.headers.host}/api/levies`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': req.headers.authorization
+            },
+            body: JSON.stringify({
+              maintenanceId: request.id,
+              title: `Maintenance Charge: ${request.title}`,
+              description: `Charge for maintenance request: ${request.title}`,
+              unitNumber: request.unitNumber,
+              amount: req.body.charge,
+              createdBy: request.createdBy
+            })
+          });
 
-        if (userBalance) {
-          const levy = {
-            id: uuidv4(),
-            maintenanceId: request.id,
-            amount: parseFloat(req.body.charge),
-            status: 'pending',
-            title: request.title,
-            description: `Maintenance charge for: ${request.title}`,
-            createdAt: new Date().toISOString(),
-            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
-          };
-
-          if (!userBalance.levies) {
-            userBalance.levies = [];
+          if (!levyResponse.ok) {
+            const errorData = await levyResponse.json();
+            console.error('Failed to create levy:', errorData);
+            // Continue with maintenance update even if levy creation fails
           }
-          userBalance.levies.push(levy);
-          fs.writeFileSync(financeFilePath, JSON.stringify(financeData, null, 2));
+        } catch (error) {
+          console.error('Error creating levy:', error);
+          // Continue with maintenance update even if levy creation fails
         }
       }
 

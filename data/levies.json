@@ -1,0 +1,16 @@
+{
+  "levies": [
+    {
+      "id": "levy_1",
+      "maintenanceId": "1",
+      "title": "Leaking Tap Charge",
+      "description": "Maintenance charge for Leaking Tap repair",
+      "unitNumber": "101",
+      "amount": 400,
+      "status": "pending",
+      "createdBy": "user@example.com",
+      "createdAt": "2025-04-05T06:19:32.687Z",
+      "dueDate": "2025-05-05T06:19:32.687Z"
+    }
+  ]
+}

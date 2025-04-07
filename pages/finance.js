@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
+import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
 import ProtectedRoute from '../components/ProtectedRoute';
 
 const Finance = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [financeData, setFinanceData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -308,24 +309,33 @@ const Finance = () => {
   if (!financeData) return <div className="text-center p-4">No finance data available</div>;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-100">
       <Head>
-        <title>Finance Management - Building Management</title>
-        <meta name="description" content="Manage your finances and payments" />
+        <title>Finance - Strata Management</title>
       </Head>
 
-      <header className="bg-blue-600 text-white p-4">
-        <Link href="/" className="text-2xl font-bold">
-          Start Building Management
-        </Link>
+      <header className="bg-blue-600 text-white">
+        <div className="w-full px-2">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/dashboard" className="flex items-center text-white hover:text-gray-200 ml-2">
+              <FiArrowLeft className="mr-2" /> Back to Dashboard
+            </Link>
+            <button
+              onClick={logout}
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center mr-2"
+            >
+              <FiLogOut className="mr-2" /> Logout
+            </button>
+          </div>
+        </div>
       </header>
 
-      <main className="container mx-auto p-6">
+      <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-6">Finance Management</h1>
           {renderFinanceSections()}
         </div>
-      </main>
+      </div>
 
       {/* User Management Modal */}
       {showUserModal && selectedUser && (

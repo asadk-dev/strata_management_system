@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
+import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
 
 const Maintenance = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -282,24 +283,28 @@ const Maintenance = () => {
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-100">
       <Head>
-        <title>Maintenance Requests - Building Management</title>
+        <title>Maintenance Requests - Strata Management</title>
       </Head>
 
       <header className="bg-blue-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="flex-shrink-0 flex items-center">
-                <Link href="/" className="text-2xl font-bold">Start Building Management</Link>
-              </div>
-            </div>
+        <div className="w-full px-2">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/dashboard" className="flex items-center text-white hover:text-gray-200 ml-2">
+              <FiArrowLeft className="mr-2" /> Back to Dashboard
+            </Link>
+            <button
+              onClick={logout}
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center mr-2"
+            >
+              <FiLogOut className="mr-2" /> Logout
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-semibold">Maintenance Requests</h1>
           {user.role === 'admin' && (
@@ -380,7 +385,7 @@ const Maintenance = () => {
             </table>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Charge Modal */}
       {showChargeModal && (

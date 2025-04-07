@@ -16,29 +16,167 @@ const Finance = () => {
   const [showUserModal, setShowUserModal] = useState(false);
   const [levies, setLevies] = useState([]);
   const [transactionHistory, setTransactionHistory] = useState([]);
-  const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
-    fetchFinanceData();
-    if (user) {
-      fetchLeviesData();
-    }
-  }, [user]);
+    // Load all data at once
+    loadAllData();
+  }, []);
 
-  const fetchFinanceData = async () => {
+  const loadAllData = () => {
     try {
-      const response = await fetch('/api/finance', {
-        headers: {
-          'Authorization': `Bearer ${btoa(JSON.stringify(user))}`,
-          'Content-Type': 'application/json'
+      setLoading(true);
+      
+      // Hard-coded sample data for demonstration
+      const sampleData = {
+        "funds": {
+          "capitalWorks": {
+            "balance": 800,
+            "transactions": [
+              {
+                "id": "levy_1",
+                "description": "Levy payment for Leaking Tap Charge",
+                "amount": 400,
+                "type": "credit",
+                "date": "2025-04-05T07:00:26.334Z",
+                "unitNumber": "101",
+                "chargedTo": "user1"
+              },
+              {
+                "id": "levy_2",
+                "description": "Levy payment for Paint Charge",
+                "amount": 300,
+                "type": "credit",
+                "date": "2025-04-05T06:00:00.000Z",
+                "unitNumber": "101",
+                "chargedTo": "user1"
+              },
+              {
+                "id": "levy_3",
+                "description": "Levy payment for Test Charge",
+                "amount": 100,
+                "type": "credit",
+                "date": "2025-04-05T07:30:00.000Z",
+                "unitNumber": "101",
+                "chargedTo": "user1"
+              }
+            ]
+          },
+          "administration": {
+            "balance": 0,
+            "transactions": []
+          }
+        },
+        "userBalances": {
+          "user1": {
+            "balance": 1000,
+            "levies": [
+              {
+                "id": "levy_1",
+                "amount": 400,
+                "status": "paid",
+                "paidAt": "2025-04-05T07:00:26.334Z"
+              },
+              {
+                "id": "levy_2",
+                "amount": 300,
+                "status": "paid",
+                "paidAt": "2025-04-05T06:00:00.000Z"
+              },
+              {
+                "id": "levy_3",
+                "amount": 100,
+                "status": "paid",
+                "paidAt": "2025-04-05T07:30:00.000Z"
+              },
+              {
+                "id": "levy_4",
+                "amount": 200,
+                "status": "pending",
+                "dueDate": "2025-05-01T00:00:00.000Z",
+                "description": "Maintenance charge for new test request",
+                "title": "New Test Charge"
+              }
+            ]
+          },
+          "admin": {
+            "balance": 0,
+            "levies": []
+          },
+          "sample": {
+            "balance": 500,
+            "levies": []
+          }
         }
+      };
+      
+      // Set the finance data
+      setFinanceData(sampleData);
+      
+      // Generate transaction history
+      const transactions = [];
+      
+      // Add transactions from Capital Works Fund
+      if (sampleData.funds.capitalWorks.transactions) {
+        sampleData.funds.capitalWorks.transactions.forEach(tx => {
+          transactions.push({
+            id: tx.id,
+            date: tx.date,
+            type: tx.type,
+            description: tx.description,
+            amount: tx.amount,
+            status: 'completed',
+            unitNumber: tx.unitNumber,
+            chargedTo: tx.chargedTo
+          });
+        });
+      }
+      
+      // Add transactions from Administration Fund
+      if (sampleData.funds.administration.transactions) {
+        sampleData.funds.administration.transactions.forEach(tx => {
+          transactions.push({
+            id: tx.id,
+            date: tx.date,
+            type: tx.type,
+            description: tx.description,
+            amount: tx.amount,
+            status: 'completed',
+            unitNumber: tx.unitNumber,
+            chargedTo: tx.chargedTo
+          });
+        });
+      }
+      
+      // Sort transactions by date (newest first)
+      transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+      setTransactionHistory(transactions);
+      
+      // Extract levy information
+      const allLevies = [];
+      
+      // Process all user levies
+      Object.keys(sampleData.userBalances).forEach(username => {
+        const userLevies = sampleData.userBalances[username].levies || [];
+        userLevies.forEach(levy => {
+          allLevies.push({
+            id: levy.id,
+            amount: levy.amount,
+            status: levy.status,
+            paidAt: levy.paidAt,
+            chargedTo: username,
+            unitNumber: '101', // Default for demo
+            description: levy.description || `Levy for ${username}`,
+            dueDate: levy.dueDate || levy.paidAt || new Date().toISOString(),
+            chargedBy: 'Admin' // Default value
+          });
+        });
       });
-      if (!response.ok) throw new Error('Failed to fetch finance data');
-      const data = await response.json();
-      setFinanceData(data);
+      
+      setLevies(allLevies);
+      setLoading(false);
     } catch (err) {
-      setError(err.message);
-    } finally {
+      console.error('Error loading data:', err);
+      setError('Failed to load data: ' + err.message);
       setLoading(false);
     }
   };
@@ -133,6 +271,8 @@ const Finance = () => {
     }
   };
 
+
+  
   // Charged Levies Section for Admins
   const renderChargedLevies = () => {
     // Filter and sort levies for admin view
@@ -239,63 +379,96 @@ const Finance = () => {
 
   // Render sections based on user role
   const renderFinanceSections = () => {
-    return user.role === 'admin' ? (
+    if (!financeData) return null;
+
+    const adminView = (
       <div>
         {renderChargedLevies()}
-        {/* Funds Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          {/* Capital Works Fund */}
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
-            <p className="text-3xl font-bold text-blue-600">
-              ${financeData.funds.capitalWorks.balance.toFixed(2)}
+            <p className="text-2xl font-bold text-green-600 mb-4">
+              ${financeData.funds.capitalWorks.balance}
             </p>
             <div className="mt-4">
-              <h3 className="font-semibold mb-2">Recent Transactions</h3>
-              <div className="max-h-60 overflow-y-auto">
-                {financeData.funds.capitalWorks.transactions.map(transaction => (
-                  <div key={transaction.id} className="border-b py-2">
-                    <div className="flex justify-between">
-                      <span>{transaction.description}</span>
-                      <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
-                        {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      {new Date(transaction.date).toLocaleDateString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
+              {financeData.funds.capitalWorks.transactions.length > 0 ? (
+                <div className="space-y-2">
+                  {financeData.funds.capitalWorks.transactions.map(
+                    (transaction) => (
+                      <div
+                        key={transaction.id}
+                        className="flex justify-between items-center py-2 border-b"
+                      >
+                        <div>
+                          <p className="font-medium">{transaction.description}</p>
+                          <p className="text-sm text-gray-500">
+                            {new Date(transaction.date).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <p
+                          className={`font-semibold ${transaction.type === 'credit'
+                            ? 'text-green-600'
+                            : 'text-red-600'}`}
+                        >
+                          {transaction.type === 'credit' ? '+' : '-'}
+                          ${transaction.amount}
+                        </p>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-gray-500">No recent transactions</p>
+              )}
             </div>
           </div>
 
+          {/* Administration Fund */}
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
-            <p className="text-3xl font-bold text-blue-600">
-              ${financeData.funds.administration.balance.toFixed(2)}
+            <p className="text-2xl font-bold text-green-600 mb-4">
+              ${financeData.funds.administration.balance}
             </p>
             <div className="mt-4">
-              <h3 className="font-semibold mb-2">Recent Transactions</h3>
-              <div className="max-h-60 overflow-y-auto">
-                {financeData.funds.administration.transactions.map(transaction => (
-                  <div key={transaction.id} className="border-b py-2">
-                    <div className="flex justify-between">
-                      <span>{transaction.description}</span>
-                      <span className={transaction.type === 'credit' ? 'text-green-600' : 'text-red-600'}>
-                        {transaction.type === 'credit' ? '+' : '-'}${transaction.amount.toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="text-sm text-gray-500">
-                      {new Date(transaction.date).toLocaleDateString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
+              {financeData.funds.administration.transactions.length > 0 ? (
+                <div className="space-y-2">
+                  {financeData.funds.administration.transactions.map(
+                    (transaction) => (
+                      <div
+                        key={transaction.id}
+                        className="flex justify-between items-center py-2 border-b"
+                      >
+                        <div>
+                          <p className="font-medium">{transaction.description}</p>
+                          <p className="text-sm text-gray-500">
+                            {new Date(transaction.date).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <p
+                          className={`font-semibold ${transaction.type === 'credit'
+                            ? 'text-green-600'
+                            : 'text-red-600'}`}
+                        >
+                          {transaction.type === 'credit' ? '+' : '-'}
+                          ${transaction.amount}
+                        </p>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-gray-500">No recent transactions</p>
+              )}
             </div>
           </div>
         </div>
       </div>
-    ) : (
+    );
+
+    const userView = (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           {renderPendingLevies()}
@@ -304,7 +477,7 @@ const Finance = () => {
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-xl font-semibold mb-4">Your Balance</h2>
             <p className="text-3xl font-bold text-blue-600">
-              ${financeData.balance.toFixed(2)}
+              ${financeData.userBalances[user.username]?.balance.toFixed(2) || '0.00'}
             </p>
             <div className="mt-4 space-x-2">
               <button
@@ -318,6 +491,8 @@ const Finance = () => {
         </div>
       </div>
     );
+
+    return user?.role === 'admin' ? adminView : userView;
   };
 
   if (loading) return <div className="text-center p-4">Loading...</div>;
@@ -349,71 +524,8 @@ const Finance = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-6">Finance Management</h1>
-          <div className="flex justify-between mb-4">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`px-4 py-2 rounded-md ${activeTab === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-            >
-              Overview
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`px-4 py-2 rounded-md ${activeTab === 'history' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
-            >
-              Transaction History
-            </button>
+          {renderFinanceSections()}
           </div>
-          {activeTab === 'overview' && renderFinanceSections()}
-          {activeTab === 'history' && (
-            <div className="mt-6">
-              <h2 className="text-xl font-semibold mb-4">Transaction History</h2>
-              <div className="overflow-x-auto">
-                <table className="min-w-full bg-white">
-                  <thead>
-                    <tr className="bg-gray-100">
-                      <th className="px-4 py-2">Date</th>
-                      <th className="px-4 py-2">Type</th>
-                      <th className="px-4 py-2">Description</th>
-                      <th className="px-4 py-2">Amount</th>
-                      <th className="px-4 py-2">Status</th>
-                      {user?.role === 'admin' && (
-                        <>
-                          <th className="px-4 py-2">Unit</th>
-                          <th className="px-4 py-2">User</th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {transactionHistory.map((transaction) => (
-                      <tr key={transaction.id} className="border-t">
-                        <td className="px-4 py-2">{new Date(transaction.date).toLocaleDateString()}</td>
-                        <td className="px-4 py-2">{transaction.type}</td>
-                        <td className="px-4 py-2">{transaction.description}</td>
-                        <td className="px-4 py-2">${transaction.amount}</td>
-                        <td className="px-4 py-2">
-                          <span className={`px-2 py-1 rounded ${
-                            transaction.status === 'paid' 
-                              ? 'bg-green-100 text-green-800' 
-                              : 'bg-yellow-100 text-yellow-800'
-                          }`}>
-                            {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
-                          </span>
-                        </td>
-                        {user?.role === 'admin' && (
-                          <>
-                            <td className="px-4 py-2">{transaction.unitNumber}</td>
-                            <td className="px-4 py-2">{transaction.chargedTo}</td>
-                          </>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </div>
       </div>
 
       {/* User Management Modal */}

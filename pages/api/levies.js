@@ -53,20 +53,25 @@ export default async function handler(req, res) {
     const leviesData = getLeviesData();
     
     if (user.role === 'admin') {
-      return res.status(200).json(leviesData.levies);
+      // For admin, return all levies for complete transaction history
+      const sortedLevies = leviesData.levies.sort((a, b) => {
+        // Sort by date, most recent first
+        const dateA = a.paymentDetails?.paidAt || a.createdAt;
+        const dateB = b.paymentDetails?.paidAt || b.createdAt;
+        return new Date(dateB) - new Date(dateA);
+      });
+      return res.status(200).json(sortedLevies);
     } else {
-      // Comprehensive levy filtering for users
+      // For regular users, show their pending levies and transaction history
       const userLevies = leviesData.levies.filter(levy => {
-        // Check if levy is pending
-        const isPending = levy.status === 'pending';
-        
-        // Check if user is the primary contact for the unit
-        const isUnitPrimaryContact = levy.chargedTo === user.username;
-        
-        // Check if levy is for user's unit
-        const isUserUnit = levy.unitNumber === user.unitNumber;
-        
-        return isPending && (isUnitPrimaryContact || isUserUnit);
+        const isUserLevy = levy.chargedTo === user.username || levy.unitNumber === user.unitNumber;
+        // Include both pending and paid levies for the user
+        return isUserLevy;
+      }).sort((a, b) => {
+        // Sort by date, most recent first
+        const dateA = a.paymentDetails?.paidAt || a.createdAt;
+        const dateB = b.paymentDetails?.paidAt || b.createdAt;
+        return new Date(dateB) - new Date(dateA);
       });
       
       return res.status(200).json(userLevies);

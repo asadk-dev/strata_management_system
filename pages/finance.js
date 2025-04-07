@@ -15,6 +15,8 @@ const Finance = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [showUserModal, setShowUserModal] = useState(false);
   const [levies, setLevies] = useState([]);
+  const [transactionHistory, setTransactionHistory] = useState([]);
+  const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
     fetchFinanceData();
@@ -56,6 +58,20 @@ const Finance = () => {
 
       const data = await response.json();
       setLevies(data);
+      
+      // Process levies for transaction history
+      const history = data.map(levy => ({
+        id: levy.id,
+        date: levy.paymentDetails?.paidAt || levy.createdAt,
+        type: levy.status === 'paid' ? 'Payment' : 'Charge',
+        description: levy.title,
+        amount: levy.amount,
+        status: levy.status,
+        unitNumber: levy.unitNumber,
+        chargedTo: levy.chargedTo
+      })).sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      setTransactionHistory(history);
     } catch (err) {
       setError(err.message);
     }
@@ -333,7 +349,70 @@ const Finance = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-6">Finance Management</h1>
-          {renderFinanceSections()}
+          <div className="flex justify-between mb-4">
+            <button
+              onClick={() => setActiveTab('overview')}
+              className={`px-4 py-2 rounded-md ${activeTab === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            >
+              Overview
+            </button>
+            <button
+              onClick={() => setActiveTab('history')}
+              className={`px-4 py-2 rounded-md ${activeTab === 'history' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            >
+              Transaction History
+            </button>
+          </div>
+          {activeTab === 'overview' && renderFinanceSections()}
+          {activeTab === 'history' && (
+            <div className="mt-6">
+              <h2 className="text-xl font-semibold mb-4">Transaction History</h2>
+              <div className="overflow-x-auto">
+                <table className="min-w-full bg-white">
+                  <thead>
+                    <tr className="bg-gray-100">
+                      <th className="px-4 py-2">Date</th>
+                      <th className="px-4 py-2">Type</th>
+                      <th className="px-4 py-2">Description</th>
+                      <th className="px-4 py-2">Amount</th>
+                      <th className="px-4 py-2">Status</th>
+                      {user?.role === 'admin' && (
+                        <>
+                          <th className="px-4 py-2">Unit</th>
+                          <th className="px-4 py-2">User</th>
+                        </>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {transactionHistory.map((transaction) => (
+                      <tr key={transaction.id} className="border-t">
+                        <td className="px-4 py-2">{new Date(transaction.date).toLocaleDateString()}</td>
+                        <td className="px-4 py-2">{transaction.type}</td>
+                        <td className="px-4 py-2">{transaction.description}</td>
+                        <td className="px-4 py-2">${transaction.amount}</td>
+                        <td className="px-4 py-2">
+                          <span className={`px-2 py-1 rounded ${
+                            transaction.status === 'paid' 
+                              ? 'bg-green-100 text-green-800' 
+                              : 'bg-yellow-100 text-yellow-800'
+                          }`}>
+                            {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
+                          </span>
+                        </td>
+                        {user?.role === 'admin' && (
+                          <>
+                            <td className="px-4 py-2">{transaction.unitNumber}</td>
+                            <td className="px-4 py-2">{transaction.chargedTo}</td>
+                          </>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

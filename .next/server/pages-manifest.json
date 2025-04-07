@@ -2,8 +2,9 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/dashboard": "pages/dashboard.js",
-  "/documents": "pages/documents.js",
   "/finance": "pages/finance.js",
-  "/api/dashboard": "pages/api/dashboard.js"
+  "/dashboard": "pages/dashboard.js",
+  "/api/finance": "pages/api/finance.js",
+  "/api/levies": "pages/api/levies.js",
+  "/": "pages/index.js"
 }

@@ -73,7 +73,6 @@ const Dashboard = () => {
           </div>
           <nav>
             <ul className="flex space-x-4 items-center">
-              <li><Link href="/">Home</Link></li>
               {user?.role === 'admin' && (
                 <li>
                   <Link href="/admin/users">

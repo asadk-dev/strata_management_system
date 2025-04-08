@@ -11,9 +11,14 @@ const Finance = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showDepositModal, setShowDepositModal] = useState(false);
+  const [showAdminLevyModal, setShowAdminLevyModal] = useState(false);
   const [amount, setAmount] = useState('');
   const [levies, setLevies] = useState([]);
   const [transactionHistory, setTransactionHistory] = useState([]);
+  const [adminLevyType, setAdminLevyType] = useState('garbage');
+  const [adminLevyAmount, setAdminLevyAmount] = useState('');
+  const [adminLevyDescription, setAdminLevyDescription] = useState('');
+  const [adminLevyFrequency, setAdminLevyFrequency] = useState('weekly');
 
   useEffect(() => {
     // Load all data at once
@@ -165,48 +170,133 @@ const Finance = () => {
     }
   };
 
+  // Handle creating administration levies
+  const handleCreateAdminLevy = async () => {
+    try {
+      if (!adminLevyType || !adminLevyAmount) {
+        setError('Type and amount are required');
+        return;
+      }
+
+      const response = await fetch('/api/admin-levies', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        },
+        body: JSON.stringify({
+          type: adminLevyType,
+          amount: parseFloat(adminLevyAmount),
+          description: adminLevyDescription || `${adminLevyType} charge for all units`,
+          frequency: adminLevyFrequency
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create administration levy');
+      }
+
+      // Reset form and close modal
+      setAdminLevyType('garbage');
+      setAdminLevyAmount('');
+      setAdminLevyDescription('');
+      setAdminLevyFrequency('weekly');
+      setShowAdminLevyModal(false);
+
+      loadAllData(); // Reload all data after creating levy
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   // Charged Levies Section for Admins
   const renderChargedLevies = () => {
-    // Filter and sort levies for admin view
-    const sortedLevies = levies
-      .filter(levy => levy.status !== 'paid')
+    // Filter and sort levies for admin view - only maintenance levies
+    const maintenanceLevies = levies
+      .filter(levy => levy.status !== 'paid' && levy.maintenanceId)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    // Filter and sort administration levies
+    const adminLevies = levies
+      .filter(levy => levy.status !== 'paid' && !levy.maintenanceId && levy.category === 'administration')
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     return (
-      <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">All Charged Levies</h2>
-        <div className="space-y-4">
-          {sortedLevies.length > 0 ? (
-            sortedLevies.map(levy => (
-              <div key={levy.id} className="border-b pb-4">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="font-semibold">
-                      Unit {levy.unitNumber} | Charged to: {levy.chargedTo}
-                    </h3>
-                    <p className="text-sm text-gray-600">{levy.description}</p>
-                    <p className="text-sm text-gray-500">
-                      Created: {new Date(levy.createdAt).toLocaleDateString()}
-                      {' | '}
-                      Due: {new Date(levy.dueDate).toLocaleDateString()}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Charged By: {levy.chargedBy}
-                      {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
-                      ${levy.amount.toFixed(2)}
-                    </p>
-                    <p className="text-sm text-gray-500">Status: {levy.status}</p>
+      <div className="space-y-6">
+        {/* Maintenance Levies */}
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Maintenance Levies</h2>
+          <div className="space-y-4">
+            {maintenanceLevies.length > 0 ? (
+              maintenanceLevies.map(levy => (
+                <div key={levy.id} className="border-b pb-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-semibold">
+                        Unit {levy.unitNumber} | Charged to: {levy.chargedTo}
+                      </h3>
+                      <p className="text-sm text-gray-600">{levy.description}</p>
+                      <p className="text-sm text-gray-500">
+                        Created: {new Date(levy.createdAt).toLocaleDateString()}
+                        {' | '}
+                        Due: {new Date(levy.dueDate).toLocaleDateString()}
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Charged By: {levy.chargedBy}
+                        {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
+                        ${levy.amount.toFixed(2)}
+                      </p>
+                      <p className="text-sm text-gray-500">Status: {levy.status}</p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
-          ) : (
-            <p className="text-gray-500 text-center">No charged levies found</p>
-          )}
+              ))
+            ) : (
+              <p className="text-gray-500 text-center">No maintenance levies found</p>
+            )}
+          </div>
+        </div>
+
+        {/* Administration Levies */}
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Administration Levies</h2>
+          <div className="space-y-4">
+            {adminLevies.length > 0 ? (
+              adminLevies.map(levy => (
+                <div key={levy.id} className="border-b pb-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-semibold">
+                        {levy.title} <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
+                      </h3>
+                      <p className="text-sm text-gray-600">{levy.description}</p>
+                      <p className="text-sm text-gray-500">
+                        Created: {new Date(levy.createdAt).toLocaleDateString()}
+                        {' | '}
+                        Due: {new Date(levy.dueDate).toLocaleDateString()}
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Type: {levy.subCategory || 'General'} | Frequency: {levy.frequency || 'One-time'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
+                        ${levy.amount.toFixed(2)}
+                      </p>
+                      <p className="text-sm text-gray-500">Status: {levy.status}</p>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-500 text-center">No administration levies found</p>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -214,61 +304,94 @@ const Finance = () => {
 
   // Pending Levies Section for Users
   const renderPendingLevies = () => {
-    // Filter levies for current user with comprehensive logic
-    const userLevies = levies
-      .filter(levy => {
-        const isPending = levy.status === 'pending';
-        const isUnitPrimaryContact = user && levy.chargedTo === user.username;
-        const isUserUnit = user && user.unitNumber && levy.unitNumber === user.unitNumber;
-        
-        return isPending && (isUnitPrimaryContact || isUserUnit);
-      })
-      .sort((a, b) => {
-        // Use dueDate for sorting if available, otherwise fallback to createdAt
-        const dateA = a.dueDate ? new Date(a.dueDate) : new Date(a.createdAt || Date.now());
-        const dateB = b.dueDate ? new Date(b.dueDate) : new Date(b.createdAt || Date.now());
-        return dateA - dateB;
-      });
+    // Filter common logic for pending levies
+    const isPendingAndForUser = (levy) => {
+      const isPending = levy.status === 'pending';
+      const isUnitPrimaryContact = user && levy.chargedTo === user.username;
+      const isUserUnit = user && user.unitNumber && levy.unitNumber === user.unitNumber;
+      
+      return isPending && (isUnitPrimaryContact || isUserUnit);
+    };
+
+    // Sort function for levies by due date
+    const sortByDueDate = (a, b) => {
+      const dateA = a.dueDate ? new Date(a.dueDate) : new Date(a.createdAt || Date.now());
+      const dateB = b.dueDate ? new Date(b.dueDate) : new Date(b.createdAt || Date.now());
+      return dateA - dateB;
+    };
+
+    // Filter maintenance levies
+    const maintenanceLevies = levies
+      .filter(levy => isPendingAndForUser(levy) && levy.maintenanceId)
+      .sort(sortByDueDate);
+
+    // Filter administration levies
+    const adminLevies = levies
+      .filter(levy => isPendingAndForUser(levy) && !levy.maintenanceId && levy.category === 'administration')
+      .sort(sortByDueDate);
+
+    // Render a levy item with pay button
+    const renderLevyItem = (levy) => (
+      <div key={levy.id} className="border-b pb-4">
+        <div className="flex justify-between items-start mb-2">
+          <div>
+            <h3 className="font-semibold">
+              {levy.title || 'Maintenance Levy'} 
+              <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
+            </h3>
+            <p className="text-sm text-gray-600">{levy.description}</p>
+            <p className="text-sm text-gray-500">
+              Created: {new Date(levy.createdAt).toLocaleDateString()}
+              {' | '}
+              Due: {new Date(levy.dueDate).toLocaleDateString()}
+            </p>
+            {levy.maintenanceId ? (
+              <p className="text-xs text-gray-400 mt-1">
+                Charged By: {levy.chargedBy} | Maintenance ID: {levy.maintenanceId}
+              </p>
+            ) : (
+              <p className="text-xs text-gray-400 mt-1">
+                Type: {levy.subCategory || 'General'} | Frequency: {levy.frequency || 'One-time'}
+              </p>
+            )}
+          </div>
+          <div className="text-right">
+            <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
+            <button
+              onClick={() => handlePayLevy(levy.id)}
+              className="block mt-2 bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
+            >
+              Pay Now
+            </button>
+          </div>
+        </div>
+      </div>
+    );
 
     return (
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Pending Levies</h2>
-        <div className="space-y-4">
-          {userLevies.length > 0 ? (
-            userLevies.map(levy => (
-              <div key={levy.id} className="border-b pb-4">
-                <div className="flex justify-between items-start mb-2">
-                  <div>
-                    <h3 className="font-semibold">
-                      {levy.title || 'Maintenance Levy'} 
-                      <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
-                    </h3>
-                    <p className="text-sm text-gray-600">{levy.description}</p>
-                    <p className="text-sm text-gray-500">
-                      Created: {new Date(levy.createdAt).toLocaleDateString()}
-                      {' | '}
-                      Due: {new Date(levy.dueDate).toLocaleDateString()}
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      Charged By: {levy.chargedBy}
-                      {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
-                    <button
-                      onClick={() => handlePayLevy(levy.id)}
-                      className="block mt-2 bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
-                    >
-                      Pay Now
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <p className="text-gray-500 text-center">No pending levies</p>
-          )}
+      <div className="space-y-6">
+        {/* Maintenance Levies */}
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Pending Maintenance Levies</h2>
+          <div className="space-y-4">
+            {maintenanceLevies.length > 0 ? (
+              maintenanceLevies.map(renderLevyItem)
+            ) : (
+              <p className="text-gray-500 text-center">No pending maintenance levies</p>
+            )}
+          </div>
+        </div>
+
+        {/* Administration Levies */}
+        <div className="bg-white p-6 rounded-lg shadow-md">
+          <h2 className="text-xl font-semibold mb-4">Pending Administration Levies</h2>
+          <div className="space-y-4">
+            {adminLevies.length > 0 ? (
+              adminLevies.map(renderLevyItem)
+            ) : (
+              <p className="text-gray-500 text-center">No pending administration levies</p>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -285,6 +408,15 @@ const Finance = () => {
     
     const adminView = (
       <div>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold">Finance Management</h1>
+          <button
+            onClick={() => setShowAdminLevyModal(true)}
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center"
+          >
+            Create Administration Levy
+          </button>
+        </div>
         {renderChargedLevies()}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           {/* Capital Works Fund */}
@@ -474,6 +606,103 @@ const Finance = () => {
               >
                 Cancel
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* Administration Levy Modal */}
+        {showAdminLevyModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg p-6 w-full max-w-md">
+              <h2 className="text-2xl font-bold mb-4">Create Administration Levy</h2>
+              
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Type
+                </label>
+                <select
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={adminLevyType}
+                  onChange={(e) => setAdminLevyType(e.target.value)}
+                  required
+                >
+                  <option value="garbage">Garbage Collection</option>
+                  <option value="cleaning">Common Areas Cleaning</option>
+                  <option value="water">Water Bill</option>
+                  <option value="electricity">Electricity Bill</option>
+                  <option value="gas">Gas Bill</option>
+                  <option value="repairs">Common Areas Repairs</option>
+                  <option value="fire_safety">Fire Safety Inspection</option>
+                  <option value="admin">Admin Strata Costs</option>
+                  <option value="insurance">Insurance</option>
+                </select>
+              </div>
+              
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Amount
+                </label>
+                <input
+                  type="number"
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={adminLevyAmount}
+                  onChange={(e) => setAdminLevyAmount(e.target.value)}
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Description (Optional)
+                </label>
+                <textarea
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={adminLevyDescription}
+                  onChange={(e) => setAdminLevyDescription(e.target.value)}
+                  rows="2"
+                />
+              </div>
+              
+              <div className="mb-4">
+                <label className="block text-gray-700 text-sm font-bold mb-2">
+                  Frequency
+                </label>
+                <select
+                  className="w-full px-3 py-2 border rounded-md"
+                  value={adminLevyFrequency}
+                  onChange={(e) => setAdminLevyFrequency(e.target.value)}
+                  required
+                >
+                  <option value="weekly">Weekly</option>
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="biannually">Biannually</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </div>
+              
+              <div className="flex space-x-2 mt-6">
+                <button
+                  onClick={handleCreateAdminLevy}
+                  className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                >
+                  Create Levy
+                </button>
+                <button
+                  onClick={() => {
+                    setShowAdminLevyModal(false);
+                    setAdminLevyType('garbage');
+                    setAdminLevyAmount('');
+                    setAdminLevyDescription('');
+                    setAdminLevyFrequency('weekly');
+                  }}
+                  className="flex-1 bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400"
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           </div>
         )}

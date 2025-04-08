@@ -153,8 +153,9 @@ export default async function handler(req, res) {
 
       // Update levy status
       leviesData.levies[levyIndex].status = 'paid';
+      const paidAt = new Date().toISOString();
       leviesData.levies[levyIndex].paymentDetails = {
-        paidAt: new Date().toISOString(),
+        paidAt: paidAt,
         paidBy: user.username
       };
       
@@ -173,8 +174,31 @@ export default async function handler(req, res) {
           description: `Levy payment for ${levy.title}`,
           amount: levy.amount,
           type: 'credit',
-          date: new Date().toISOString()
+          date: paidAt
         });
+
+        // If this levy is linked to a maintenance request, update the maintenance record
+        if (levy.maintenanceId) {
+          const maintenanceFilePath = path.join(process.cwd(), 'data', 'maintenance.json');
+          try {
+            const maintenanceData = JSON.parse(fs.readFileSync(maintenanceFilePath, 'utf8'));
+            const maintenanceIndex = maintenanceData.requests.findIndex(req => req.id === levy.maintenanceId);
+            
+            if (maintenanceIndex !== -1) {
+              // Update the maintenance request to mark it as paid
+              maintenanceData.requests[maintenanceIndex].paid = true;
+              maintenanceData.requests[maintenanceIndex].paidAt = paidAt;
+              maintenanceData.requests[maintenanceIndex].paidBy = user.username;
+              
+              // Write the updated maintenance data
+              fs.writeFileSync(maintenanceFilePath, JSON.stringify(maintenanceData, null, 2));
+              console.log(`Updated maintenance record ${levy.maintenanceId} to paid status`);
+            }
+          } catch (error) {
+            console.error('Error updating maintenance record:', error);
+            // Continue with levy payment even if maintenance update fails
+          }
+        }
 
         // Write updated data
         writeLeviesData(leviesData);

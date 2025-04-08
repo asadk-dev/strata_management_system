@@ -134,14 +134,16 @@ const Dashboard = () => {
                     </span>
                   </Link>
                 </li>
-                <li>
-                  <Link href="/my-units">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiHome />
-                      <span>My Units</span>
-                    </span>
-                  </Link>
-                </li>
+                {user?.role !== 'admin' && (
+                  <li>
+                    <Link href="/my-units">
+                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+                        <FiHome />
+                        <span>My Units</span>
+                      </span>
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link href="/forum">
                     <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">

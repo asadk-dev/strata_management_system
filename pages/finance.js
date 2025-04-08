@@ -637,14 +637,6 @@ const Finance = () => {
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">Administration Levy Configuration</h2>
-          <div className="flex space-x-2">
-            <button
-              onClick={handleViewUserLevyDetails}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm"
-            >
-              View User Admin Levy Details
-            </button>
-          </div>
         </div>
 
         <p className="text-sm text-gray-600 mb-4">

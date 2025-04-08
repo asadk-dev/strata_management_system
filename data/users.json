@@ -21,7 +21,7 @@
       "password": "test",
       "role": "resident",
       "name": "Sample User", 
-      "unitNumber": "103",
+      "unitNumber": "102",
       "primaryContact": true
     }
   ]

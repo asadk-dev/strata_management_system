@@ -7,7 +7,6 @@ const dataDir = process.env.NODE_ENV === 'production' ? '/tmp/data' : path.join(
 const leviesFilePath = path.join(dataDir, 'levies.json');
 const usersFilePath = path.join(dataDir, 'users.json');
 const adminLeviesConfigPath = path.join(dataDir, 'admin-levies-config.json');
-const unitsFilePath = path.join(dataDir, 'units.json');
 
 // Helper function to read levies data
 const getLeviesData = () => {
@@ -143,29 +142,6 @@ const writeAdminLeviesConfig = (data) => {
   }
 };
 
-// Helper function to read units data
-const getUnitsData = () => {
-  try {
-    // Ensure data directory exists
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    
-    // If file doesn't exist, create it with default data
-    if (!fs.existsSync(unitsFilePath)) {
-      const defaultData = { units: [] };
-      fs.writeFileSync(unitsFilePath, JSON.stringify(defaultData, null, 2));
-      return defaultData;
-    }
-    
-    const fileContents = fs.readFileSync(unitsFilePath, 'utf8');
-    return JSON.parse(fileContents);
-  } catch (error) {
-    console.error('Error reading units data:', error);
-    return { units: [] };
-  }
-};
-
 // Calculate the next due date based on frequency
 const calculateNextDueDate = (levy) => {
   const now = new Date();
@@ -244,12 +220,8 @@ const getUpcomingAdminLevies = (username = null) => {
   // Get the user's units if username is provided
   let userUnits = [];
   if (username) {
-    try {
-      const unitsData = getUnitsData();
-      userUnits = unitsData.units.filter(unit => unit.owner === username).map(unit => unit.unitNumber);
-    } catch (error) {
-      console.error('Error getting user units:', error);
-    }
+    const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+    userUnits = unitsData.units.filter(unit => unit.owner === username).map(unit => unit.unitNumber);
   }
   
   // Process each enabled admin levy type

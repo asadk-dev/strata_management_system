@@ -10,11 +10,6 @@ globalThis.__BUILD_MANIFEST = {
   "rootMainFiles": [],
   "rootMainFilesTree": {},
   "pages": {
-    "/": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/index.js"
-    ],
     "/_app": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
@@ -30,20 +25,30 @@ globalThis.__BUILD_MANIFEST = {
       "static/chunks/main.js",
       "static/chunks/pages/dashboard.js"
     ],
+    "/documents": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/documents.js"
+    ],
     "/finance": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
       "static/chunks/pages/finance.js"
     ],
+    "/forum": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/forum.js"
+    ],
+    "/maintenance": [
+      "static/chunks/webpack.js",
+      "static/chunks/main.js",
+      "static/chunks/pages/maintenance.js"
+    ],
     "/my-units": [
       "static/chunks/webpack.js",
       "static/chunks/main.js",
       "static/chunks/pages/my-units.js"
-    ],
-    "/unit-management": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/unit-management.js"
     ]
   },
   "ampFirstPages": []

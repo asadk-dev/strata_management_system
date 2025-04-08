@@ -47,7 +47,7 @@ export default async function handler(req, res) {
       const usersMap = {};
       usersData.users.forEach(user => {
         usersMap[user.username] = {
-          name: `${user.firstName} ${user.lastName}`,
+          name: user.name,
           email: user.email
         };
       });

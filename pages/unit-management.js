@@ -108,7 +108,7 @@ const UnitManagement = () => {
       setSelectedUser('');
       
       // Reload data to reflect changes
-      loadAllData();
+      await loadAllData();
       
       // Clear success message after 3 seconds
       setTimeout(() => {
@@ -125,6 +125,9 @@ const UnitManagement = () => {
     }
     
     try {
+      setLoading(true);
+      setError(null);
+      
       const response = await fetch('/api/units', {
         method: 'POST',
         headers: {
@@ -146,7 +149,7 @@ const UnitManagement = () => {
       setSuccessMessage(result.message);
       
       // Reload data to reflect changes
-      loadAllData();
+      await loadAllData();
       
       // Clear success message after 3 seconds
       setTimeout(() => {
@@ -154,6 +157,8 @@ const UnitManagement = () => {
       }, 3000);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 

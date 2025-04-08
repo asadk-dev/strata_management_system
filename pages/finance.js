@@ -21,6 +21,9 @@ const Finance = () => {
   const [adminLevyFrequency, setAdminLevyFrequency] = useState('weekly');
   const [upcomingAdminLevies, setUpcomingAdminLevies] = useState([]);
   const [adminLeviesConfig, setAdminLeviesConfig] = useState([]);
+  const [showUserLevyDetailsModal, setShowUserLevyDetailsModal] = useState(false);
+  const [userLevyDetails, setUserLevyDetails] = useState([]);
+  const [loadingUserLevyDetails, setLoadingUserLevyDetails] = useState(false);
 
   useEffect(() => {
     // Load all data at once
@@ -233,6 +236,36 @@ const Finance = () => {
       loadAllData(); // Reload all data after generating levies
     } catch (err) {
       setError(err.message);
+    }
+  };
+  
+  // Handle viewing user admin levy details
+  const handleViewUserLevyDetails = async () => {
+    try {
+      setLoadingUserLevyDetails(true);
+      setShowUserLevyDetailsModal(true);
+      
+      const response = await fetch('/api/admin-levies?action=user-details', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeader()
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to fetch user levy details');
+      }
+
+      const result = await response.json();
+      setUserLevyDetails(result.userDetails || []);
+      
+    } catch (err) {
+      console.error('Error fetching user levy details:', err);
+      setError(err.message);
+    } finally {
+      setLoadingUserLevyDetails(false);
     }
   };
   
@@ -530,6 +563,8 @@ const Finance = () => {
     );
   };
   
+
+
   // Admin Levy Configuration Section
   const renderAdminLevyConfigSection = () => {
     if (!user || user.role !== 'admin') return null;
@@ -540,10 +575,10 @@ const Finance = () => {
           <h2 className="text-xl font-semibold">Administration Levy Configuration</h2>
           <div className="flex space-x-2">
             <button
-              onClick={handleGenerateTodayLevies}
-              className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-sm"
+              onClick={handleViewUserLevyDetails}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm"
             >
-              Generate Today's Levies
+              View User Admin Levy Details
             </button>
           </div>
         </div>
@@ -914,6 +949,77 @@ const Finance = () => {
                   className="flex-1 bg-gray-300 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-400"
                 >
                   Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {/* User Admin Levy Details Modal */}
+        {showUserLevyDetailsModal && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-auto">
+            <div className="bg-white rounded-lg p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-bold">User Administration Levy Details</h2>
+                <button
+                  onClick={() => setShowUserLevyDetailsModal(false)}
+                  className="text-gray-500 hover:text-gray-700"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+              
+              {loadingUserLevyDetails ? (
+                <div className="flex justify-center items-center py-8">
+                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                </div>
+              ) : userLevyDetails.length > 0 ? (
+                <div className="space-y-6">
+                  {userLevyDetails.map(userDetail => (
+                    <div key={userDetail.username} className="border rounded-lg p-4">
+                      <h3 className="text-lg font-semibold mb-2">
+                        Unit {userDetail.unitNumber} - {userDetail.username}
+                      </h3>
+                      
+                      <div className="overflow-x-auto mt-3">
+                        <table className="min-w-full bg-white">
+                          <thead className="bg-gray-100">
+                            <tr>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Levy Type</th>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Description</th>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Amount</th>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Next Due Date</th>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Frequency</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-200">
+                            {userDetail.levies.sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate)).map(levy => (
+                              <tr key={levy.id} className="hover:bg-gray-50">
+                                <td className="py-2 px-3 text-sm">{levy.title}</td>
+                                <td className="py-2 px-3 text-sm text-gray-600">{levy.description}</td>
+                                <td className="py-2 px-3 text-sm font-medium">${levy.amount.toFixed(2)}</td>
+                                <td className="py-2 px-3 text-sm">{new Date(levy.nextDueDate).toLocaleDateString()}</td>
+                                <td className="py-2 px-3 text-sm capitalize">{levy.frequency}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-gray-500 py-8">No upcoming administration levies found for any users.</p>
+              )}
+              
+              <div className="mt-6 flex justify-end">
+                <button
+                  onClick={() => setShowUserLevyDetailsModal(false)}
+                  className="bg-gray-200 text-gray-800 px-4 py-2 rounded-md hover:bg-gray-300"
+                >
+                  Close
                 </button>
               </div>
             </div>

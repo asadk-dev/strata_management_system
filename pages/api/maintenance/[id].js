@@ -180,12 +180,80 @@ export default async function handler(req, res) {
           return; // Don't proceed with updating the request if levies failed
         }
       } else {
-        // For other status changes, just update the status
+        // For other status changes, include all fields from request body
         const updatedRequest = {
           ...request,
-          status,
+          ...req.body, // Include all fields from the request body
           updatedAt: new Date().toISOString()
         };
+
+        // If status is being changed to completed and charge is included
+        if (status === 'completed' && req.body.charge !== undefined) {
+          // Ensure we set the chargeDate if not already set
+          if (!updatedRequest.chargeDate) {
+            updatedRequest.chargeDate = new Date().toISOString();
+          }
+          
+          // Create a levy for the completed maintenance with charge
+          try {
+            // Get unit number from request
+            const unitNumber = request.unitNumber;
+            
+            if (!unitNumber) {
+              throw new Error('Unit number is required for charged requests');
+            }
+
+            // Get all users for this unit
+            const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
+            const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+            const unitUsers = usersData.users.filter(user => user.unitNumber === unitNumber);
+
+            if (unitUsers.length === 0) {
+              throw new Error(`No users found for unit ${unitNumber}`);
+            }
+
+            // Create levy for each user in the unit
+            const levies = unitUsers.map(user => ({
+              maintenanceId: request.id,
+              title: `${request.title} Charge`,
+              description: `Maintenance charge for ${request.title} repair`,
+              unitNumber: unitNumber,
+              amount: updatedRequest.charge,
+              chargedTo: user.username,
+              chargedBy: updatedRequest.createdBy || 'admin',
+              createdAt: updatedRequest.chargeDate,
+              dueDate: new Date(new Date(updatedRequest.chargeDate).getTime() + 30*24*60*60*1000).toISOString(), // 30 days from now
+              status: 'pending'
+            }));
+
+            // Create levies by directly updating the levies.json file
+            // This is more reliable than making API calls in this context
+            const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
+            let leviesData;
+            try {
+              leviesData = JSON.parse(fs.readFileSync(leviesFilePath, 'utf8'));
+            } catch (error) {
+              leviesData = { levies: [] };
+            }
+
+            // Add the new levies with unique IDs
+            levies.forEach(levy => {
+              leviesData.levies.unshift({
+                id: `levy_${uuidv4().slice(0, 8)}`,
+                ...levy
+              });
+            });
+
+            // Write updated levies file
+            fs.writeFileSync(leviesFilePath, JSON.stringify(leviesData, null, 2));
+
+            console.log(`Created ${levies.length} levy entries for maintenance ${request.id}`);
+          } catch (error) {
+            console.error('Error creating levies for completed maintenance:', error);
+            // We'll still update the maintenance record even if levy creation fails
+            // but log the error for debugging
+          }
+        }
 
         const updatedRequests = requests.map(r => 
           r.id === id ? updatedRequest : r

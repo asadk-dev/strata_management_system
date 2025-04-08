@@ -1,7 +1,7 @@
 {
   "funds": {
     "capitalWorks": {
-      "balance": 800,
+      "balance": 1000,
       "transactions": [
         {
           "id": "levy_1",
@@ -29,6 +29,13 @@
           "date": "2025-04-05T07:30:00.000Z",
           "unitNumber": "101",
           "chargedTo": "user1"
+        },
+        {
+          "id": "06a948fa-5c85-44b9-a63c-92da3f0fdce0",
+          "description": "Levy payment for New Test Charge",
+          "amount": 200,
+          "type": "credit",
+          "date": "2025-04-08T00:17:29.396Z"
         }
       ]
     },
@@ -39,7 +46,7 @@
   },
   "userBalances": {
     "user1": {
-      "balance": 1000,
+      "balance": 800,
       "levies": [
         {
           "id": "levy_1",
@@ -58,6 +65,13 @@
           "amount": 100,
           "status": "paid",
           "paidAt": "2025-04-05T07:30:00.000Z"
+        },
+        {
+          "id": "levy_5",
+          "amount": 300,
+          "status": "pending",
+          "dueDate": "2025-05-07T23:23:38.441Z",
+          "description": "Window Fix Charge"
         }
       ]
     },

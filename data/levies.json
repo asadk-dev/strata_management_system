@@ -80,44 +80,6 @@
       "chargedTo": "user1",
       "createdAt": "2025-04-07T23:23:38.441Z",
       "dueDate": "2025-05-07T23:23:38.441Z"
-    },
-    {
-      "id": "admin_levy_5baa7ec2",
-      "title": "garbage Charge",
-      "description": "garbage charge for all units",
-      "unitNumber": "101",
-      "amount": 30,
-      "status": "pending",
-      "chargedBy": "admin",
-      "chargedTo": "user1",
-      "createdAt": "2025-04-08T00:50:14.629Z",
-      "dueDate": "2025-05-08T00:50:14.630Z",
-      "category": "administration",
-      "subCategory": "garbage",
-      "frequency": "weekly",
-      "paymentDetails": {
-        "paidAt": null,
-        "paidBy": null
-      }
-    },
-    {
-      "id": "admin_levy_67fde5b3",
-      "title": "garbage Charge",
-      "description": "garbage charge for all units",
-      "unitNumber": "102",
-      "amount": 30,
-      "status": "pending",
-      "chargedBy": "admin",
-      "chargedTo": "sample",
-      "createdAt": "2025-04-08T00:50:14.629Z",
-      "dueDate": "2025-05-08T00:50:14.630Z",
-      "category": "administration",
-      "subCategory": "garbage",
-      "frequency": "weekly",
-      "paymentDetails": {
-        "paidAt": null,
-        "paidBy": null
-      }
     }
   ]
 }

@@ -6,5 +6,6 @@
   "/finance": "pages/finance.js",
   "/api/finance": "pages/api/finance.js",
   "/api/levies": "pages/api/levies.js",
-  "/api/admin-levies": "pages/api/admin-levies.js"
+  "/api/admin-levies": "pages/api/admin-levies.js",
+  "/": "pages/index.js"
 }

@@ -436,43 +436,6 @@ const Finance = () => {
             )}
           </div>
         </div>
-
-        {/* Administration Levies */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Administration Levies</h2>
-          <div className="space-y-4">
-            {adminLevies.length > 0 ? (
-              adminLevies.map(levy => (
-                <div key={levy.id} className="border-b pb-4">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold">
-                        {levy.title} <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
-                      </h3>
-                      <p className="text-sm text-gray-600">{levy.description}</p>
-                      <p className="text-sm text-gray-500">
-                        Created: {new Date(levy.createdAt).toLocaleDateString()}
-                        {' | '}
-                        Due: {new Date(levy.dueDate).toLocaleDateString()}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Type: {levy.subCategory || 'General'} | Frequency: {levy.frequency || 'One-time'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
-                        ${levy.amount.toFixed(2)}
-                      </p>
-                      <p className="text-sm text-gray-500">Status: {levy.status}</p>
-                    </div>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-gray-500 text-center">No administration levies found</p>
-            )}
-          </div>
-        </div>
       </div>
     );
   };
@@ -636,18 +599,6 @@ const Finance = () => {
             )}
           </div>
         </div>
-
-        {/* Current Administration Levies */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Current Administration Levies</h2>
-          <div className="space-y-4">
-            {adminLevies.length > 0 ? (
-              adminLevies.map(renderAdminLevyItem)
-            ) : (
-              <p className="text-gray-500 text-center">No current administration levies</p>
-            )}
-          </div>
-        </div>
       </div>
     );
   };
@@ -742,10 +693,6 @@ const Finance = () => {
     
     const adminView = (
       <div>
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold">Finance Management</h1>
-        </div>
-        
         {/* Admin Levy Configuration Section */}
         {renderAdminLevyConfigSection()}
         

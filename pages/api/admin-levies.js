@@ -2,13 +2,27 @@ import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
-const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
-const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
-const adminLeviesConfigPath = path.join(process.cwd(), 'data', 'admin-levies-config.json');
+// Use /tmp directory for writable files in production
+const dataDir = process.env.NODE_ENV === 'production' ? '/tmp/data' : path.join(process.cwd(), 'data');
+const leviesFilePath = path.join(dataDir, 'levies.json');
+const usersFilePath = path.join(dataDir, 'users.json');
+const adminLeviesConfigPath = path.join(dataDir, 'admin-levies-config.json');
 
 // Helper function to read levies data
 const getLeviesData = () => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // If file doesn't exist, create it with default data
+    if (!fs.existsSync(leviesFilePath)) {
+      const defaultData = { levies: [] };
+      fs.writeFileSync(leviesFilePath, JSON.stringify(defaultData, null, 2));
+      return defaultData;
+    }
+    
     const fileContents = fs.readFileSync(leviesFilePath, 'utf8');
     return JSON.parse(fileContents);
   } catch (error) {
@@ -20,6 +34,11 @@ const getLeviesData = () => {
 // Helper function to write levies data
 const writeLeviesData = (data) => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
     fs.writeFileSync(leviesFilePath, JSON.stringify(data, null, 2));
   } catch (error) {
     console.error('Error writing levies data:', error);
@@ -84,14 +103,18 @@ const getAllUnitsAndContacts = () => {
 // Helper function to read admin levies configuration
 const getAdminLeviesConfig = () => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // If file doesn't exist, create it with default data
     if (!fs.existsSync(adminLeviesConfigPath)) {
-      // Create default config if it doesn't exist
-      const defaultConfig = {
-        adminLevies: []
-      };
+      const defaultConfig = { adminLevies: [] };
       fs.writeFileSync(adminLeviesConfigPath, JSON.stringify(defaultConfig, null, 2));
       return defaultConfig;
     }
+    
     const fileContents = fs.readFileSync(adminLeviesConfigPath, 'utf8');
     return JSON.parse(fileContents);
   } catch (error) {
@@ -103,8 +126,7 @@ const getAdminLeviesConfig = () => {
 // Helper function to write admin levies configuration
 const writeAdminLeviesConfig = (data) => {
   try {
-    // Ensure the data directory exists
-    const dataDir = path.dirname(adminLeviesConfigPath);
+    // Ensure data directory exists
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }

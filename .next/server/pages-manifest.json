@@ -3,10 +3,16 @@
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
-  "/": "pages/index.js",
   "/finance": "pages/finance.js",
-  "/api/levies": "pages/api/levies.js",
-  "/api/finance": "pages/api/finance.js",
+  "/": "pages/index.js",
   "/api/dashboard": "pages/api/dashboard.js",
-  "/api/admin-levies": "pages/api/admin-levies.js"
+  "/api/finance": "pages/api/finance.js",
+  "/api/auth": "pages/api/auth.js",
+  "/api/levies": "pages/api/levies.js",
+  "/api/admin-levies": "pages/api/admin-levies.js",
+  "/my-units": "pages/my-units.js",
+  "/api/units": "pages/api/units.js",
+  "/unit-management": "pages/unit-management.js",
+  "/api/users": "pages/api/users.js",
+  "/admin/users": "pages/admin/users.js"
 }

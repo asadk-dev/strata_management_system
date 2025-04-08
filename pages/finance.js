@@ -269,6 +269,95 @@ const Finance = () => {
     }
   };
   
+  // Handle creating or updating admin levy configuration
+  const handleCreateAdminLevy = async () => {
+    try {
+      // Validate inputs
+      const amount = parseFloat(adminLevyAmount);
+      if (isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid amount');
+        return;
+      }
+      
+      if (!adminLevyType) {
+        alert('Please select a levy type');
+        return;
+      }
+      
+      // Check if we're editing an existing levy or creating a new one
+      const isEditing = adminLeviesConfig.some(levy => levy.id === adminLevyType);
+      
+      if (isEditing) {
+        // Update existing levy
+        const updates = {
+          amount,
+          description: adminLevyDescription,
+          frequency: adminLevyFrequency
+        };
+        
+        const response = await fetch('/api/admin-levies', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+          },
+          body: JSON.stringify({
+            action: 'update-config',
+            levyId: adminLevyType,
+            updates
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to update administration levy');
+        }
+        
+        alert('Administration levy updated successfully');
+      } else {
+        // Create new levy
+        const response = await fetch('/api/admin-levies', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...getAuthHeader()
+          },
+          body: JSON.stringify({
+            action: 'create-config',
+            levy: {
+              id: adminLevyType,
+              title: adminLevyType.charAt(0).toUpperCase() + adminLevyType.slice(1).replace('_', ' '),
+              amount,
+              description: adminLevyDescription,
+              frequency: adminLevyFrequency,
+              enabled: true
+            }
+          })
+        });
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to create administration levy');
+        }
+        
+        alert('Administration levy created successfully');
+      }
+      
+      // Reset form and close modal
+      setShowAdminLevyModal(false);
+      setAdminLevyType('garbage');
+      setAdminLevyAmount('');
+      setAdminLevyDescription('');
+      setAdminLevyFrequency('weekly');
+      
+      // Reload data to reflect changes
+      loadAllData();
+    } catch (err) {
+      console.error('Error creating/updating admin levy:', err);
+      setError(err.message);
+    }
+  };
+  
   // Handle updating admin levy configuration
   const handleUpdateAdminLevyConfig = async (levyId, updates) => {
     try {
@@ -593,7 +682,7 @@ const Finance = () => {
             <table className="min-w-full bg-white">
               <thead className="bg-gray-100">
                 <tr>
-                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Type</th>
+                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Title</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Description</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Amount</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Frequency</th>
@@ -604,7 +693,7 @@ const Finance = () => {
                 {adminLeviesConfig.map(levy => (
                   <tr key={levy.id} className="hover:bg-gray-50">
                     <td className="py-3 px-4 capitalize">
-                      {levy.type}
+                      {levy.title}
                     </td>
                     <td className="py-3 px-4">
                       {levy.description}
@@ -618,8 +707,12 @@ const Finance = () => {
                     <td className="py-3 px-4">
                       <button 
                         onClick={() => {
-                          // Implement edit functionality
-                          // This could open a modal with the levy details for editing
+                          // Set the form values for editing
+                          setAdminLevyType(levy.id);
+                          setAdminLevyAmount(levy.amount.toString());
+                          setAdminLevyDescription(levy.description || '');
+                          setAdminLevyFrequency(levy.frequency);
+                          setShowAdminLevyModal(true);
                         }}
                         className="text-blue-600 hover:text-blue-800 mr-2"
                       >
@@ -862,7 +955,9 @@ const Finance = () => {
         {showAdminLevyModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <h2 className="text-2xl font-bold mb-4">Create Administration Levy</h2>
+              <h2 className="text-2xl font-bold mb-4">
+                {adminLeviesConfig.some(levy => levy.id === adminLevyType) ? 'Update Administration Levy' : 'Create Administration Levy'}
+              </h2>
               
               <div className="mb-4">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -936,7 +1031,7 @@ const Finance = () => {
                   onClick={handleCreateAdminLevy}
                   className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
                 >
-                  Create Levy
+                  {adminLeviesConfig.some(levy => levy.id === adminLevyType) ? 'Update Levy' : 'Create Levy'}
                 </button>
                 <button
                   onClick={() => {

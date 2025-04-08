@@ -450,7 +450,7 @@ const Finance = () => {
     const unitCount = financeData?.unitCount || 1;
 
     // Get the first user's levies (since we're showing for a single user)
-    const userLevies = leviesArray.length > 0 ? leviesArray[0].levies : [];
+    const userLevies = leviesArray.length > 0 ? leviesArray[0]?.levies || [] : [];
 
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -477,23 +477,23 @@ const Finance = () => {
                 {userLevies.map(levy => (
                   <tr key={levy.id} className="hover:bg-gray-50">
                     <td className="py-3 px-4">
-                      <div className="font-medium">{levy.title}</div>
-                      <div className="text-xs text-gray-500">{levy.description}</div>
+                      <div className="font-medium">{levy.title || 'Untitled Levy'}</div>
+                      <div className="text-xs text-gray-500">{levy.description || 'No description'}</div>
                     </td>
                     <td className="py-3 px-4 font-medium">
-                      ${typeof levy.amount === 'number' ? levy.amount.toFixed(2) : '0.00'}
+                      ${(typeof levy.amount === 'number' ? levy.amount : 0).toFixed(2)}
                     </td>
                     <td className="py-3 px-4">
                       {unitCount}
                     </td>
                     <td className="py-3 px-4 font-medium text-red-600">
-                      ${(typeof levy.amount === 'number' ? levy.amount * unitCount : 0).toFixed(2)}
+                      ${((typeof levy.amount === 'number' ? levy.amount : 0) * unitCount).toFixed(2)}
                     </td>
                     <td className="py-3 px-4">
-                      {new Date(levy.nextDueDate).toLocaleDateString()}
+                      {levy.nextDueDate ? new Date(levy.nextDueDate).toLocaleDateString() : 'Not set'}
                     </td>
                     <td className="py-3 px-4 capitalize">
-                      {levy.frequency}
+                      {levy.frequency || 'Not set'}
                     </td>
                   </tr>
                 ))}

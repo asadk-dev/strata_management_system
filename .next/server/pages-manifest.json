@@ -3,9 +3,10 @@
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
-  "/finance": "pages/finance.js",
   "/": "pages/index.js",
-  "/api/admin-levies": "pages/api/admin-levies.js",
+  "/finance": "pages/finance.js",
+  "/api/levies": "pages/api/levies.js",
   "/api/finance": "pages/api/finance.js",
-  "/api/levies": "pages/api/levies.js"
+  "/api/dashboard": "pages/api/dashboard.js",
+  "/api/admin-levies": "pages/api/admin-levies.js"
 }

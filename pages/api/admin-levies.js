@@ -103,10 +103,20 @@ const getAdminLeviesConfig = () => {
 // Helper function to write admin levies configuration
 const writeAdminLeviesConfig = (data) => {
   try {
-    fs.writeFileSync(adminLeviesConfigPath, JSON.stringify(data, null, 2));
+    // Ensure the data directory exists
+    const dataDir = path.dirname(adminLeviesConfigPath);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // Ensure the data is valid JSON
+    const jsonData = JSON.stringify(data, null, 2);
+    
+    // Write the file
+    fs.writeFileSync(adminLeviesConfigPath, jsonData);
   } catch (error) {
     console.error('Error writing admin levies config:', error);
-    throw new Error('Failed to save admin levies configuration');
+    throw new Error(`Failed to save admin levies configuration: ${error.message}`);
   }
 };
 

@@ -1,0 +1,87 @@
+{
+  "adminLevies": [
+    {
+      "id": "garbage",
+      "title": "Garbage Collection",
+      "description": "Weekly garbage collection service for all units",
+      "amount": 15,
+      "frequency": "weekly",
+      "dayOfWeek": 1,
+      "enabled": true
+    },
+    {
+      "id": "cleaning",
+      "title": "Common Areas Cleaning",
+      "description": "Weekly cleaning of common areas and facilities",
+      "amount": 20,
+      "frequency": "weekly",
+      "dayOfWeek": 3,
+      "enabled": true
+    },
+    {
+      "id": "water",
+      "title": "Water Bill",
+      "description": "Monthly water utility charges for common areas",
+      "amount": 35,
+      "frequency": "monthly",
+      "dayOfMonth": 5,
+      "enabled": true
+    },
+    {
+      "id": "electricity",
+      "title": "Electricity Bill",
+      "description": "Monthly electricity charges for common areas and facilities",
+      "amount": 45,
+      "frequency": "monthly",
+      "dayOfMonth": 10,
+      "enabled": true
+    },
+    {
+      "id": "gas",
+      "title": "Gas Bill",
+      "description": "Monthly gas utility charges for common areas",
+      "amount": 30,
+      "frequency": "monthly",
+      "dayOfMonth": 15,
+      "enabled": true
+    },
+    {
+      "id": "repairs",
+      "title": "Common Areas Repairs",
+      "description": "Monthly allocation for repairs and maintenance of common areas",
+      "amount": 50,
+      "frequency": "monthly",
+      "dayOfMonth": 20,
+      "enabled": true
+    },
+    {
+      "id": "fire_safety",
+      "title": "Fire Safety Inspection",
+      "description": "Biannual fire safety inspection and maintenance",
+      "amount": 120,
+      "frequency": "biannually",
+      "months": [3, 9],
+      "dayOfMonth": 15,
+      "enabled": true
+    },
+    {
+      "id": "admin",
+      "title": "Admin Strata Costs",
+      "description": "Monthly administrative costs for strata management",
+      "amount": 40,
+      "frequency": "monthly",
+      "dayOfMonth": 1,
+      "enabled": true
+    },
+    {
+      "id": "insurance",
+      "title": "Building Insurance",
+      "description": "Annual building insurance premium",
+      "amount": 500,
+      "frequency": "yearly",
+      "month": 1,
+      "dayOfMonth": 15,
+      "enabled": true
+    }
+  ]
+}

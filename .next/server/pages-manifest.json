@@ -4,13 +4,11 @@
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
   "/maintenance": "pages/maintenance.js",
-  "/api/finance": "pages/api/finance.js",
-  "/finance": "pages/finance.js",
-  "/api/levies": "pages/api/levies.js",
-  "/api/dashboard": "pages/api/dashboard.js",
-  "/documents": "pages/documents.js",
-  "/api/documents": "pages/api/documents.js",
   "/api/maintenance": "pages/api/maintenance.js",
+  "/finance": "pages/finance.js",
+  "/api/dashboard": "pages/api/dashboard.js",
+  "/api/finance": "pages/api/finance.js",
+  "/api/levies": "pages/api/levies.js",
   "/": "pages/index.js",
   "/api/auth": "pages/api/auth.js"
 }

@@ -401,7 +401,7 @@ const UnitManagement = () => {
                 >
                   <option value="">Select a user...</option>
                   {users
-                    .filter(u => u.role !== 'admin')
+                    .filter(u => u.role === 'user')
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map(user => (
                       <option key={user.username} value={user.username}>
@@ -455,13 +455,13 @@ const UnitManagement = () => {
   };
 
   // Only allow admin access
-  if (user && user.role !== 'admin') {
+  if (user && user.role !== 'admin' && user.role !== 'secretary') {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
           <h1 className="text-2xl font-bold text-red-600 mb-4">Access Denied</h1>
           <p className="text-gray-700 mb-6">
-            You do not have permission to access this page. This page is only available to administrators.
+            You do not have permission to access this page. This page is only available to administrators and secretaries.
           </p>
           <Link href="/dashboard" className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 inline-block">
             Return to Dashboard
@@ -476,7 +476,7 @@ const UnitManagement = () => {
 
 const UnitManagementPage = () => {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={['admin', 'secretary']}>
       <UnitManagement />
     </ProtectedRoute>
   );

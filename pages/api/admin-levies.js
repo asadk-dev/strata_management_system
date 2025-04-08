@@ -2,13 +2,27 @@ import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
-const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
-const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
-const adminLeviesConfigPath = path.join(process.cwd(), 'data', 'admin-levies-config.json');
+// Use /tmp directory for writable files in production
+const dataDir = process.env.NODE_ENV === 'production' ? '/tmp/data' : path.join(process.cwd(), 'data');
+const leviesFilePath = path.join(dataDir, 'levies.json');
+const usersFilePath = path.join(dataDir, 'users.json');
+const adminLeviesConfigPath = path.join(dataDir, 'admin-levies-config.json');
 
 // Helper function to read levies data
 const getLeviesData = () => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // If file doesn't exist, create it with default data
+    if (!fs.existsSync(leviesFilePath)) {
+      const defaultData = { levies: [] };
+      fs.writeFileSync(leviesFilePath, JSON.stringify(defaultData, null, 2));
+      return defaultData;
+    }
+    
     const fileContents = fs.readFileSync(leviesFilePath, 'utf8');
     return JSON.parse(fileContents);
   } catch (error) {
@@ -20,6 +34,11 @@ const getLeviesData = () => {
 // Helper function to write levies data
 const writeLeviesData = (data) => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
     fs.writeFileSync(leviesFilePath, JSON.stringify(data, null, 2));
   } catch (error) {
     console.error('Error writing levies data:', error);
@@ -84,14 +103,18 @@ const getAllUnitsAndContacts = () => {
 // Helper function to read admin levies configuration
 const getAdminLeviesConfig = () => {
   try {
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // If file doesn't exist, create it with default data
     if (!fs.existsSync(adminLeviesConfigPath)) {
-      // Create default config if it doesn't exist
-      const defaultConfig = {
-        adminLevies: []
-      };
+      const defaultConfig = { adminLevies: [] };
       fs.writeFileSync(adminLeviesConfigPath, JSON.stringify(defaultConfig, null, 2));
       return defaultConfig;
     }
+    
     const fileContents = fs.readFileSync(adminLeviesConfigPath, 'utf8');
     return JSON.parse(fileContents);
   } catch (error) {
@@ -103,10 +126,19 @@ const getAdminLeviesConfig = () => {
 // Helper function to write admin levies configuration
 const writeAdminLeviesConfig = (data) => {
   try {
-    fs.writeFileSync(adminLeviesConfigPath, JSON.stringify(data, null, 2));
+    // Ensure data directory exists
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    
+    // Ensure the data is valid JSON
+    const jsonData = JSON.stringify(data, null, 2);
+    
+    // Write the file
+    fs.writeFileSync(adminLeviesConfigPath, jsonData);
   } catch (error) {
     console.error('Error writing admin levies config:', error);
-    throw new Error('Failed to save admin levies configuration');
+    throw new Error(`Failed to save admin levies configuration: ${error.message}`);
   }
 };
 
@@ -180,14 +212,14 @@ const calculateNextDueDate = (levy) => {
 };
 
 // Function to get all upcoming admin levies for a specific user or all users
-const getUpcomingAdminLevies = (username = null) => {
+const getUpcomingAdminLevies = (username = null, userRole = null) => {
   const config = getAdminLeviesConfig();
   const units = getAllUnitsAndContacts();
   const upcomingLevies = [];
   
-  // Get the user's units if username is provided
+  // Get the user's units if username is provided and user is not admin/treasurer
   let userUnits = [];
-  if (username) {
+  if (username && userRole !== 'admin' && userRole !== 'treasurer') {
     const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
     userUnits = unitsData.units.filter(unit => unit.owner === username).map(unit => unit.unitNumber);
   }
@@ -199,10 +231,13 @@ const getUpcomingAdminLevies = (username = null) => {
       if (!unit.primaryContact) return;
       
       // Skip if we're filtering by username and this unit's primary contact doesn't match
-      if (username && unit.primaryContact.username !== username) return;
+      // (only for non-admin/treasurer users)
+      if (username && userRole !== 'admin' && userRole !== 'treasurer' && 
+          unit.primaryContact.username !== username) return;
       
-      // Skip if the user doesn't own this unit
-      if (username && !userUnits.includes(unit.unitNumber)) return;
+      // Skip if the user doesn't own this unit (only for non-admin/treasurer users)
+      if (username && userRole !== 'admin' && userRole !== 'treasurer' && 
+          !userUnits.includes(unit.unitNumber)) return;
       
       const nextDueDate = calculateNextDueDate(levyConfig);
       
@@ -372,13 +407,14 @@ export default async function handler(req, res) {
       // Get upcoming admin levies
       if (action === 'upcoming') {
         // Regular users can only get their own upcoming levies
-        if (user.role !== 'admin' && username && username !== user.username) {
+        if (user.role !== 'admin' && user.role !== 'treasurer' && username && username !== user.username) {
           return res.status(403).json({ error: 'Not authorized to view other users\'s levies' });
         }
         
-        // Get upcoming levies for the specified user or all users if admin
+        // Get upcoming levies for the specified user or all users if admin/treasurer
         const upcomingLevies = getUpcomingAdminLevies(
-          user.role === 'admin' ? username : user.username
+          user.role === 'admin' || user.role === 'treasurer' ? username : user.username,
+          user.role
         );
         
         return res.status(200).json(upcomingLevies);
@@ -394,9 +430,9 @@ export default async function handler(req, res) {
         return res.status(200).json({ userDetails });
       }
       
-      // Get admin levy configuration (admin only)
+      // Get admin levy configuration (admin and treasurer only)
       if (action === 'config') {
-        if (user.role !== 'admin') {
+        if (user.role !== 'admin' && user.role !== 'treasurer') {
           return res.status(403).json({ error: 'Not authorized' });
         }
         
@@ -413,7 +449,7 @@ export default async function handler(req, res) {
       );
       
       // For regular users, only return their own levies
-      if (user.role !== 'admin') {
+      if (user.role !== 'admin' && user.role !== 'treasurer') {
         adminLevies = adminLevies.filter(levy => 
           levy.chargedTo === user.username || 
           levy.unitNumber === user.unitNumber
@@ -426,8 +462,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: 'Failed to fetch administration levies' });
     }
   } 
-  // All other methods require admin role
-  else if (user.role !== 'admin') {
+  // All other methods require admin or treasurer role
+  else if (user.role !== 'admin' && user.role !== 'treasurer') {
     return res.status(403).json({ error: 'Not authorized' });
   }
   // Generate today's admin levies

@@ -27,8 +27,8 @@ export default async function handler(req, res) {
     try {
       const data = getFinanceData();
       
-      if (user.role === 'admin') {
-        // Admin sees everything
+      if (user.role === 'admin' || user.role === 'treasurer') {
+        // Admin and treasurer see everything
         return res.status(200).json(data);
       } else {
         // Get user's units from the units data
@@ -85,10 +85,34 @@ export default async function handler(req, res) {
           ...adminFees
         ];
         
+        // For regular users, only return their personal data
+        if (user.role === 'user') {
+          return res.status(200).json({
+            balance: userBalance.balance,
+            levies: allLevies,
+            unitCount: userUnits.length
+          });
+        }
+        
+        // For committee members and other roles, return the full data
         return res.status(200).json({
           ...userBalance,
           levies: allLevies,
-          unitCount: userUnits.length
+          unitCount: userUnits.length,
+          funds: {
+            capitalWorks: {
+              balance: data.funds.capitalWorks.balance,
+              transactions: (user.role === 'admin' || user.role === 'treasurer') ? data.funds.capitalWorks.transactions : []
+            },
+            administration: {
+              balance: data.funds.administration.balance,
+              transactions: (user.role === 'admin' || user.role === 'treasurer') ? data.funds.administration.transactions : [],
+              fees: Object.fromEntries(
+                Object.entries(data.funds.administration.fees)
+                  .filter(([unitNumber]) => userUnits.includes(unitNumber))
+              )
+            }
+          }
         });
       }
     } catch (error) {

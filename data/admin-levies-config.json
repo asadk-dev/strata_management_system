@@ -4,7 +4,7 @@
       "id": "garbage",
       "title": "Garbage Collection",
       "description": "Weekly garbage collection service for all units",
-      "amount": 15,
+      "amount": 10,
       "frequency": "weekly",
       "dayOfWeek": 1,
       "enabled": true

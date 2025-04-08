@@ -2,7 +2,44 @@
   "funds": {
     "capitalWorks": {
       "balance": 1000,
-      "transactions": []
+      "transactions": [
+        {
+          "id": "tx1",
+          "date": "2025-04-05T07:00:26.334Z",
+          "type": "credit",
+          "description": "Levy payment for Leaking Tap Charge",
+          "amount": 400,
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        },
+        {
+          "id": "tx2",
+          "date": "2025-04-05T06:00:00.000Z",
+          "type": "credit",
+          "description": "Levy payment for Paint Charge",
+          "amount": 300,
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        },
+        {
+          "id": "tx3",
+          "date": "2025-04-05T07:30:00.000Z",
+          "type": "credit",
+          "description": "Levy payment for Test Charge",
+          "amount": 100,
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        },
+        {
+          "id": "tx4",
+          "date": "2025-04-08T00:17:29.394Z",
+          "type": "credit",
+          "description": "Levy payment for New Test Charge",
+          "amount": 200,
+          "unitNumber": "101",
+          "chargedTo": "user1"
+        }
+      ]
     },
     "administration": {
       "balance": 0,

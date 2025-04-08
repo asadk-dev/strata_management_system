@@ -49,11 +49,11 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'GET') {
-    // Get levies for a specific user or all levies for admin
+    // Get levies for a specific user or all levies for admin/treasurer
     const leviesData = getLeviesData();
     
-    if (user.role === 'admin') {
-      // For admin, return all levies for complete transaction history
+    if (user.role === 'admin' || user.role === 'treasurer') {
+      // For admin and treasurer, return all levies for complete transaction history
       const sortedLevies = leviesData.levies.sort((a, b) => {
         // Sort by date, most recent first
         const dateA = a.paymentDetails?.paidAt || a.createdAt;
@@ -178,7 +178,9 @@ export default async function handler(req, res) {
           description: `Levy payment for ${levy.title}`,
           amount: levy.amount,
           type: 'credit',
-          date: paidAt
+          date: paidAt,
+          unitNumber: levy.unitNumber,
+          chargedTo: levy.chargedTo
         });
 
         // If this levy is linked to a maintenance request, update the maintenance record

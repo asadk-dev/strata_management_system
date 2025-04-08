@@ -108,21 +108,6 @@ const MyUnits = () => {
                         <div className="text-gray-600">Car Spaces</div>
                         <div className="font-medium">{unit.carSpaces}</div>
                       </div>
-                      
-                      <div className="mt-6 flex flex-col space-y-2">
-                        <Link 
-                          href={`/maintenance?unit=${unit.unitNumber}`}
-                          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-center"
-                        >
-                          Maintenance Requests
-                        </Link>
-                        <Link 
-                          href="/finance"
-                          className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 text-center"
-                        >
-                          View Levies
-                        </Link>
-                      </div>
                     </div>
                   </div>
                 ))}

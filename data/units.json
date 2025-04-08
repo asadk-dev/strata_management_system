@@ -21,7 +21,7 @@
     {
       "unitNumber": "103",
       "floor": 1,
-      "owner": null,
+      "owner": "sample",
       "bedrooms": 1,
       "bathrooms": 1,
       "carSpaces": 1,
@@ -30,7 +30,7 @@
     {
       "unitNumber": "104",
       "floor": 1,
-      "owner": null,
+      "owner": "user1",
       "bedrooms": 2,
       "bathrooms": 1,
       "carSpaces": 1,

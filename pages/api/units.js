@@ -131,6 +131,19 @@ export default async function handler(req, res) {
       unitsData.units[unitIndex].owner = username;
       saveUnitsData(unitsData);
       
+      // Update levies for the unit
+      const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
+      const leviesData = JSON.parse(fs.readFileSync(leviesFilePath, 'utf8'));
+      
+      // Update chargedTo for all pending levies for this unit
+      leviesData.levies.forEach(levy => {
+        if (levy.unitNumber === unitNumber && levy.status === 'pending') {
+          levy.chargedTo = username;
+        }
+      });
+      
+      fs.writeFileSync(leviesFilePath, JSON.stringify(leviesData, null, 2));
+      
       return res.status(200).json({ 
         success: true, 
         message: `Unit ${unitNumber} has been assigned to ${username}` 
@@ -160,6 +173,19 @@ export default async function handler(req, res) {
       // Unassign unit
       unitsData.units[unitIndex].owner = null;
       saveUnitsData(unitsData);
+      
+      // Update levies for the unit
+      const leviesFilePath = path.join(process.cwd(), 'data', 'levies.json');
+      const leviesData = JSON.parse(fs.readFileSync(leviesFilePath, 'utf8'));
+      
+      // Update chargedTo for all pending levies for this unit
+      leviesData.levies.forEach(levy => {
+        if (levy.unitNumber === unitNumber && levy.status === 'pending') {
+          levy.chargedTo = null;
+        }
+      });
+      
+      fs.writeFileSync(leviesFilePath, JSON.stringify(leviesData, null, 2));
       
       return res.status(200).json({ 
         success: true, 

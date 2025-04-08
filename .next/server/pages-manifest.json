@@ -3,18 +3,9 @@
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
-  "/api/dashboard": "pages/api/dashboard.js",
-  "/api/users": "pages/api/users.js",
-  "/unit-management": "pages/unit-management.js",
-  "/api/units": "pages/api/units.js",
-  "/maintenance": "pages/maintenance.js",
-  "/api/maintenance": "pages/api/maintenance.js",
-  "/": "pages/index.js",
-  "/api/maintenance/[id]": "pages/api/maintenance/[id].js",
-  "/api/auth": "pages/api/auth.js",
-  "/api/finance": "pages/api/finance.js",
-  "/api/levies": "pages/api/levies.js",
   "/finance": "pages/finance.js",
+  "/": "pages/index.js",
   "/api/admin-levies": "pages/api/admin-levies.js",
-  "/my-units": "pages/my-units.js"
+  "/api/finance": "pages/api/finance.js",
+  "/api/levies": "pages/api/levies.js"
 }

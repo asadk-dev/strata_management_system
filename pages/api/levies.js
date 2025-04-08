@@ -63,8 +63,12 @@ export default async function handler(req, res) {
       return res.status(200).json(sortedLevies);
     } else {
       // For regular users, show their pending levies and transaction history
+      // Get user's units from the units data
+      const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+      const userUnits = unitsData.units.filter(unit => unit.owner === user.username).map(unit => unit.unitNumber);
+      
       const userLevies = leviesData.levies.filter(levy => {
-        const isUserLevy = levy.chargedTo === user.username || levy.unitNumber === user.unitNumber;
+        const isUserLevy = levy.chargedTo === user.username || userUnits.includes(levy.unitNumber);
         // Include both pending and paid levies for the user
         return isUserLevy;
       }).sort((a, b) => {

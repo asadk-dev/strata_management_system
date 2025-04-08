@@ -1,0 +1,319 @@
+{
+  "units": [
+    {
+      "unitNumber": "101",
+      "floor": 1,
+      "owner": "user1",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "102",
+      "floor": 1,
+      "owner": "sample",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 1,
+      "size": 110
+    },
+    {
+      "unitNumber": "103",
+      "floor": 1,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "104",
+      "floor": 1,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "105",
+      "floor": 1,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 120
+    },
+    {
+      "unitNumber": "106",
+      "floor": 1,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "107",
+      "floor": 1,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "201",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "202",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 1,
+      "size": 110
+    },
+    {
+      "unitNumber": "203",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "204",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "205",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 120
+    },
+    {
+      "unitNumber": "206",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "207",
+      "floor": 2,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "301",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "302",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 1,
+      "size": 110
+    },
+    {
+      "unitNumber": "303",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "304",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "305",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 120
+    },
+    {
+      "unitNumber": "306",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "307",
+      "floor": 3,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "401",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "402",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 1,
+      "size": 110
+    },
+    {
+      "unitNumber": "403",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "404",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "405",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 120
+    },
+    {
+      "unitNumber": "406",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 85
+    },
+    {
+      "unitNumber": "407",
+      "floor": 4,
+      "owner": null,
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "carSpaces": 1,
+      "size": 65
+    },
+    {
+      "unitNumber": "501",
+      "floor": 5,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 150
+    },
+    {
+      "unitNumber": "502",
+      "floor": 5,
+      "owner": null,
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "carSpaces": 2,
+      "size": 150
+    },
+    {
+      "unitNumber": "503",
+      "floor": 5,
+      "owner": null,
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "carSpaces": 2,
+      "size": 180
+    },
+    {
+      "unitNumber": "504",
+      "floor": 5,
+      "owner": null,
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "carSpaces": 2,
+      "size": 180
+    },
+    {
+      "unitNumber": "601",
+      "floor": 6,
+      "owner": null,
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "carSpaces": 3,
+      "size": 200
+    },
+    {
+      "unitNumber": "602",
+      "floor": 6,
+      "owner": null,
+      "bedrooms": 4,
+      "bathrooms": 3,
+      "carSpaces": 3,
+      "size": 200
+    },
+    {
+      "unitNumber": "PH01",
+      "floor": 7,
+      "owner": null,
+      "bedrooms": 5,
+      "bathrooms": 4,
+      "carSpaces": 4,
+      "size": 300
+    }
+  ]
+}

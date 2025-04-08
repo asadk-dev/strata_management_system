@@ -29,8 +29,10 @@ export default function UserManagement() {
     try {
       const response = await fetch('/api/users');
       const data = await response.json();
-      setUsers(data);
+      // Handle the new API response format which returns {users: [...]}  
+      setUsers(data.users || []);
     } catch (error) {
+      console.error('Error fetching users:', error);
       setError('Failed to fetch users');
     }
   };

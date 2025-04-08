@@ -3,7 +3,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import ProtectedRoute from '../components/ProtectedRoute';
-import { FiUsers, FiFileText, FiTool, FiDollarSign, FiMessageSquare, FiLogOut } from 'react-icons/fi';
+import { FiUsers, FiFileText, FiTool, FiDollarSign, FiMessageSquare, FiLogOut, FiHome } from 'react-icons/fi';
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -135,6 +135,14 @@ const Dashboard = () => {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/my-units">
+                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+                      <FiHome />
+                      <span>My Units</span>
+                    </span>
+                  </Link>
+                </li>
+                <li>
                   <Link href="/forum">
                     <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
                       <FiMessageSquare />
@@ -148,6 +156,15 @@ const Dashboard = () => {
                   </Link>
                 </li>
                 {user?.role === 'admin' && (
+                  <>
+                  <li>
+                    <Link href="/unit-management">
+                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+                        <FiHome />
+                        <span>Unit Management</span>
+                      </span>
+                    </Link>
+                  </li>
                   <li>
                     <Link href="/admin/users">
                       <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
@@ -156,6 +173,7 @@ const Dashboard = () => {
                       </span>
                     </Link>
                   </li>
+                  </>
                 )}
               </ul>
             </nav>

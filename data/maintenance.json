@@ -21,11 +21,14 @@
       "description": "The air conditioning unit in the living room is not cooling properly.",
       "unitNumber": "102",
       "priority": "high",
-      "status": "cancelled",
+      "status": "completed",
       "createdBy": "sample",
       "name": "Sample User",
       "createdAt": "2025-04-05T03:44:53.000Z",
-      "updatedAt": "2025-04-07T10:04:44.954Z"
+      "updatedAt": "2025-04-08T04:50:11.916Z",
+      "charge": 100,
+      "paid": false,
+      "chargeDate": "2025-04-08T04:50:11.916Z"
     },
     {
       "id": "3d4e5f6a-7b8c-9d0e-1f2a-3b4c5d6e7f8a",

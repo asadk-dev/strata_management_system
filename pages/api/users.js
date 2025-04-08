@@ -13,7 +13,7 @@ export default async function handler(req, res) {
         const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
         // Remove passwords from response
         const safeUsers = usersData.users.map(({ password, ...user }) => user);
-        res.status(200).json(safeUsers);
+        res.status(200).json({ users: safeUsers });
       } catch (error) {
         res.status(500).json({ error: 'Failed to fetch users' });
       }

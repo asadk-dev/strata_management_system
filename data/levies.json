@@ -58,11 +58,28 @@
       "description": "Maintenance charge for new test request",
       "unitNumber": "101",
       "amount": 200,
-      "status": "pending",
+      "status": "paid",
       "chargedBy": "admin",
       "chargedTo": "user1",
       "createdAt": "2025-04-05T08:31:07.456Z",
-      "dueDate": "2025-05-05T08:31:07.456Z"
+      "dueDate": "2025-05-05T08:31:07.456Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-08T00:17:29.394Z",
+        "paidBy": "user1"
+      }
+    },
+    {
+      "id": "levy_5",
+      "maintenanceId": "8c9d0e1f-2a3b-4c5d-6e7f-8a9b0c1d2e3f",
+      "title": "Window Fix Charge",
+      "description": "Maintenance charge for Window Fix repair",
+      "unitNumber": "101",
+      "amount": 300,
+      "status": "pending",
+      "chargedBy": "admin",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-07T23:23:38.441Z",
+      "dueDate": "2025-05-07T23:23:38.441Z"
     }
   ]
 }

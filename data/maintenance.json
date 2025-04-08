@@ -106,7 +106,10 @@
       "createdBy": "admin",
       "name": "Admin User",
       "createdAt": "2025-04-07T09:13:37.880Z",
-      "updatedAt": "2025-04-07T23:13:01.125Z"
+      "updatedAt": "2025-04-07T23:23:38.441Z",
+      "charge": 300,
+      "paid": false,
+      "chargeDate": "2025-04-07T23:23:38.441Z"
     }
   ]
 }

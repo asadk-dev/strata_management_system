@@ -445,6 +445,31 @@ export default async function handler(req, res) {
         return res.status(200).json(updatedLevy);
       }
       
+      // Create new admin levy configuration
+      if (action === 'create-config') {
+        const { levy } = req.body;
+        
+        if (!levy || !levy.id || !levy.amount || !levy.frequency) {
+          return res.status(400).json({ error: 'Levy details are incomplete' });
+        }
+        
+        // Get current config
+        const config = getAdminLeviesConfig();
+        
+        // Check if levy with this ID already exists
+        if (config.adminLevies.some(l => l.id === levy.id)) {
+          return res.status(400).json({ error: 'A levy with this ID already exists' });
+        }
+        
+        // Add the new levy
+        config.adminLevies.push(levy);
+        
+        // Save the updated config
+        writeAdminLeviesConfig(config);
+        
+        return res.status(201).json({ createdLevy: levy });
+      }
+      
       return res.status(400).json({ error: 'Invalid action' });
     } catch (error) {
       console.error('Error processing admin levies:', error);

@@ -185,6 +185,13 @@ const getUpcomingAdminLevies = (username = null) => {
   const units = getAllUnitsAndContacts();
   const upcomingLevies = [];
   
+  // Get the user's units if username is provided
+  let userUnits = [];
+  if (username) {
+    const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+    userUnits = unitsData.units.filter(unit => unit.owner === username).map(unit => unit.unitNumber);
+  }
+  
   // Process each enabled admin levy type
   config.adminLevies.filter(levy => levy.enabled).forEach(levyConfig => {
     // For each unit, calculate the next due date
@@ -193,6 +200,9 @@ const getUpcomingAdminLevies = (username = null) => {
       
       // Skip if we're filtering by username and this unit's primary contact doesn't match
       if (username && unit.primaryContact.username !== username) return;
+      
+      // Skip if the user doesn't own this unit
+      if (username && !userUnits.includes(unit.unitNumber)) return;
       
       const nextDueDate = calculateNextDueDate(levyConfig);
       
@@ -212,41 +222,39 @@ const getUpcomingAdminLevies = (username = null) => {
     });
   });
   
-  // Sort by due date (earliest first)
-  return upcomingLevies.sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate));
+  // Group levies by user and calculate totals
+  const userLevyMap = {};
+  upcomingLevies.forEach(levy => {
+    if (!userLevyMap[levy.chargedTo]) {
+      userLevyMap[levy.chargedTo] = {
+        username: levy.chargedTo,
+        unitCount: 0,
+        totalAmount: 0,
+        levies: []
+      };
+    }
+    
+    // Only increment unit count if this is a new unit for this user
+    if (!userLevyMap[levy.chargedTo].levies.some(l => l.unitNumber === levy.unitNumber)) {
+      userLevyMap[levy.chargedTo].unitCount++;
+    }
+    
+    userLevyMap[levy.chargedTo].totalAmount += levy.amount;
+    userLevyMap[levy.chargedTo].levies.push(levy);
+  });
+  
+  // Convert to array and sort by username
+  const userLevyDetails = Object.values(userLevyMap).sort((a, b) => 
+    a.username.localeCompare(b.username)
+  );
+  
+  return userLevyDetails;
 };
 
 // Function to get user admin levy details for all users
 const getUserAdminLevyDetails = () => {
   const upcomingLevies = getUpcomingAdminLevies();
-  const userLevyMap = {};
-  
-  // Group levies by user and organize them
-  upcomingLevies.forEach(levy => {
-    if (!userLevyMap[levy.chargedTo]) {
-      userLevyMap[levy.chargedTo] = {
-        username: levy.chargedTo,
-        unitNumber: levy.unitNumber,
-        levies: []
-      };
-    }
-    
-    userLevyMap[levy.chargedTo].levies.push({
-      id: levy.id,
-      title: levy.title,
-      description: levy.description,
-      amount: levy.amount,
-      nextDueDate: levy.nextDueDate,
-      frequency: levy.frequency
-    });
-  });
-  
-  // Convert to array and sort by unit number
-  const userLevyDetails = Object.values(userLevyMap).sort((a, b) => 
-    a.unitNumber.localeCompare(b.unitNumber)
-  );
-  
-  return userLevyDetails;
+  return upcomingLevies;
 };
 
 // Function to generate actual admin levies for today

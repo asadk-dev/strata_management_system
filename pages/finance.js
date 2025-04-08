@@ -110,8 +110,8 @@ const Finance = () => {
         throw new Error('Failed to fetch levies data');
       }
       
-      // Fetch upcoming administration levies
-      const upcomingAdminLeviesResponse = await fetch('/api/admin-levies?action=upcoming', {
+      // Fetch upcoming administration levies for the current user
+      const upcomingAdminLeviesResponse = await fetch('/api/admin-levies?action=upcoming&username=' + user.username, {
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeader()
@@ -442,10 +442,15 @@ const Finance = () => {
 
   // Upcoming Administration Levies Section for Users
   const renderUpcomingAdminLevies = () => {
-    // Sort upcoming levies by due date
-    const sortedUpcomingLevies = [...upcomingAdminLevies].sort((a, b) => {
-      return new Date(a.nextDueDate) - new Date(b.nextDueDate);
-    });
+    // Ensure we have an array to work with
+    const leviesArray = Array.isArray(upcomingAdminLevies) ? upcomingAdminLevies : 
+                       (upcomingAdminLevies?.levies || []);
+    
+    // Get the user's unit count from financeData
+    const unitCount = financeData?.unitCount || 1;
+
+    // Get the first user's levies (since we're showing for a single user)
+    const userLevies = leviesArray.length > 0 ? leviesArray[0].levies : [];
 
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -455,26 +460,34 @@ const Finance = () => {
           No action is required - they will be processed on the due date.
         </p>
         
-        {sortedUpcomingLevies.length > 0 ? (
+        {userLevies.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
               <thead className="bg-gray-100">
                 <tr>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Description</th>
-                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Amount</th>
+                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Base Amount</th>
+                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Units Owned</th>
+                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Total Amount</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Next Due Date</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Frequency</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {sortedUpcomingLevies.map(levy => (
+                {userLevies.map(levy => (
                   <tr key={levy.id} className="hover:bg-gray-50">
                     <td className="py-3 px-4">
                       <div className="font-medium">{levy.title}</div>
                       <div className="text-xs text-gray-500">{levy.description}</div>
                     </td>
+                    <td className="py-3 px-4 font-medium">
+                      ${typeof levy.amount === 'number' ? levy.amount.toFixed(2) : '0.00'}
+                    </td>
+                    <td className="py-3 px-4">
+                      {unitCount}
+                    </td>
                     <td className="py-3 px-4 font-medium text-red-600">
-                      ${levy.amount.toFixed(2)}
+                      ${(typeof levy.amount === 'number' ? levy.amount * unitCount : 0).toFixed(2)}
                     </td>
                     <td className="py-3 px-4">
                       {new Date(levy.nextDueDate).toLocaleDateString()}
@@ -485,6 +498,17 @@ const Finance = () => {
                   </tr>
                 ))}
               </tbody>
+              <tfoot className="bg-gray-50">
+                <tr>
+                  <td colSpan="6" className="py-3 px-4">
+                    <div className="flex justify-between items-center">
+                      <div className="text-sm text-gray-600">
+                        Total Units: {unitCount}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         ) : (
@@ -1022,7 +1046,7 @@ const Finance = () => {
                   {userLevyDetails.map(userDetail => (
                     <div key={userDetail.username} className="border rounded-lg p-4">
                       <h3 className="text-lg font-semibold mb-2">
-                        Unit {userDetail.unitNumber} - {userDetail.username}
+                        {userDetail.username} - {userDetail.unitCount} Unit{userDetail.unitCount !== 1 ? 's' : ''}
                       </h3>
                       
                       <div className="overflow-x-auto mt-3">
@@ -1031,6 +1055,7 @@ const Finance = () => {
                             <tr>
                               <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Levy Type</th>
                               <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Description</th>
+                              <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Unit Number</th>
                               <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Amount</th>
                               <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Next Due Date</th>
                               <th className="py-2 px-3 text-left text-xs font-semibold text-gray-700">Frequency</th>
@@ -1041,12 +1066,31 @@ const Finance = () => {
                               <tr key={levy.id} className="hover:bg-gray-50">
                                 <td className="py-2 px-3 text-sm">{levy.title}</td>
                                 <td className="py-2 px-3 text-sm text-gray-600">{levy.description}</td>
-                                <td className="py-2 px-3 text-sm font-medium">${levy.amount.toFixed(2)}</td>
-                                <td className="py-2 px-3 text-sm">{new Date(levy.nextDueDate).toLocaleDateString()}</td>
-                                <td className="py-2 px-3 text-sm capitalize">{levy.frequency}</td>
+                                <td className="py-2 px-3 text-sm">{levy.unitNumber}</td>
+                                <td className="py-2 px-3 text-sm font-medium">
+                                  ${typeof levy.amount === 'number' ? levy.amount.toFixed(2) : '0.00'}
+                                </td>
+                                <td className="py-2 px-3 text-sm">
+                                  {levy.nextDueDate ? new Date(levy.nextDueDate).toLocaleDateString() : 'Not set'}
+                                </td>
+                                <td className="py-2 px-3 text-sm capitalize">{levy.frequency || 'Not set'}</td>
                               </tr>
                             ))}
                           </tbody>
+                          <tfoot className="bg-gray-50">
+                            <tr>
+                              <td colSpan="3" className="py-3 px-4">
+                                <div className="text-sm text-gray-600">
+                                  Total Units: {userDetail.unitCount}
+                                </div>
+                              </td>
+                              <td colSpan="3" className="py-3 px-4">
+                                <div className="text-sm font-semibold text-red-600">
+                                  Total Amount: ${userDetail.totalAmount.toFixed(2)}
+                                </div>
+                              </td>
+                            </tr>
+                          </tfoot>
                         </table>
                       </div>
                     </div>

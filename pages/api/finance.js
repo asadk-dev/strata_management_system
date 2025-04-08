@@ -31,9 +31,65 @@ export default async function handler(req, res) {
         // Admin sees everything
         return res.status(200).json(data);
       } else {
-        // Users only see their own balance and levies
+        // Get user's units from the units data
+        const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+        const userUnits = unitsData.units.filter(unit => unit.owner === user.username).map(unit => unit.unitNumber);
+        
+        // Get user's base balance and levies
         const userBalance = data.userBalances[user.username] || { balance: 0, levies: [] };
-        return res.status(200).json(userBalance);
+        
+        // Get all levies for the user's units
+        const leviesData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'levies.json'), 'utf8'));
+        const unitLevies = leviesData.levies.filter(levy => 
+          userUnits.includes(levy.unitNumber) || levy.chargedTo === user.username
+        );
+        
+        // Get administration fees for all user's units
+        const adminFees = [];
+        
+        // Get the admin levies config
+        const adminLeviesConfig = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'admin-levies-config.json'), 'utf8'));
+        const adminFeeConfig = adminLeviesConfig.adminLevies.find(levy => levy.id === 'admin');
+        
+        if (adminFeeConfig) {
+          // For each unit owned by the user, create an administration fee
+          for (const unitNumber of userUnits) {
+            const unitAdminFee = data.funds.administration.fees[unitNumber];
+            if (unitAdminFee) {
+              adminFees.push({
+                id: `admin_fee_${unitNumber}_${unitAdminFee.lastUpdated}`,
+                amount: adminFeeConfig.amount,
+                status: unitAdminFee.status,
+                description: `Administration Fee for Unit ${unitNumber}`,
+                unitNumber: unitNumber,
+                dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                type: 'debit',
+                date: unitAdminFee.lastUpdated,
+                chargedTo: user.username
+              });
+            }
+          }
+        }
+        
+        // Combine user's levies with unit levies and administration fees
+        const allLevies = [
+          ...userBalance.levies,
+          ...unitLevies.map(levy => ({
+            id: levy.id,
+            amount: levy.amount,
+            status: levy.status,
+            dueDate: levy.dueDate,
+            description: levy.title,
+            unitNumber: levy.unitNumber
+          })),
+          ...adminFees
+        ];
+        
+        return res.status(200).json({
+          ...userBalance,
+          levies: allLevies,
+          unitCount: userUnits.length
+        });
       }
     } catch (error) {
       console.error('Error in GET /api/finance:', error);

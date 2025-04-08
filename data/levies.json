@@ -7,7 +7,7 @@
       "description": "Maintenance charge for AC Not Working repair",
       "unitNumber": "102",
       "amount": 100,
-      "chargedTo": "sample",
+      "chargedTo": "user1",
       "chargedBy": "sample",
       "createdAt": "2025-04-08T04:50:11.916Z",
       "dueDate": "2025-05-08T04:50:11.916Z",

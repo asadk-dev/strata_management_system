@@ -48,10 +48,14 @@ export default async function handler(req, res) {
     try {
       const { requests } = getMaintenanceData();
       
-      // Filter requests based on user role and unit number
+      // Get user's units from the units data
+      const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+      const userUnits = unitsData.units.filter(unit => unit.owner === user.username).map(unit => unit.unitNumber);
+      
+      // Filter requests based on user role and unit numbers
       const filteredRequests = user.role === 'admin' 
         ? requests 
-        : requests.filter(req => req.unitNumber === user.unitNumber);
+        : requests.filter(req => userUnits.includes(req.unitNumber));
 
       res.status(200).json(filteredRequests);
     } catch (error) {
@@ -67,9 +71,14 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Missing required fields' });
       }
 
-      // For regular users, ensure they can only create requests for their own unit
-      if (user.role === 'user' && unitNumber !== user.unitNumber) {
-        return res.status(403).json({ error: 'Cannot create request for other units' });
+      // For regular users, ensure they can only create requests for their own units
+      if (user.role === 'user') {
+        const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
+        const userUnits = unitsData.units.filter(unit => unit.owner === user.username).map(unit => unit.unitNumber);
+        
+        if (!userUnits.includes(unitNumber)) {
+          return res.status(403).json({ error: 'Cannot create request for units you do not own' });
+        }
       }
 
       const { requests } = getMaintenanceData();
@@ -77,11 +86,11 @@ export default async function handler(req, res) {
         id: uuidv4(),
         title,
         description,
-        unitNumber: user.role === 'user' ? user.unitNumber : unitNumber,
+        unitNumber: user.role === 'user' ? unitNumber : unitNumber,
         priority,
         status: 'open',
-        createdBy,
-        name,
+        createdBy: user.username,
+        name: user.name,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };

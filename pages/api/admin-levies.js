@@ -216,6 +216,39 @@ const getUpcomingAdminLevies = (username = null) => {
   return upcomingLevies.sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate));
 };
 
+// Function to get user admin levy details for all users
+const getUserAdminLevyDetails = () => {
+  const upcomingLevies = getUpcomingAdminLevies();
+  const userLevyMap = {};
+  
+  // Group levies by user and organize them
+  upcomingLevies.forEach(levy => {
+    if (!userLevyMap[levy.chargedTo]) {
+      userLevyMap[levy.chargedTo] = {
+        username: levy.chargedTo,
+        unitNumber: levy.unitNumber,
+        levies: []
+      };
+    }
+    
+    userLevyMap[levy.chargedTo].levies.push({
+      id: levy.id,
+      title: levy.title,
+      description: levy.description,
+      amount: levy.amount,
+      nextDueDate: levy.nextDueDate,
+      frequency: levy.frequency
+    });
+  });
+  
+  // Convert to array and sort by unit number
+  const userLevyDetails = Object.values(userLevyMap).sort((a, b) => 
+    a.unitNumber.localeCompare(b.unitNumber)
+  );
+  
+  return userLevyDetails;
+};
+
 // Function to generate actual admin levies for today
 const generateTodayAdminLevies = (adminUsername) => {
   const config = getAdminLeviesConfig();
@@ -341,6 +374,16 @@ export default async function handler(req, res) {
         );
         
         return res.status(200).json(upcomingLevies);
+      }
+      
+      // Get user admin levy details (admin only)
+      if (action === 'user-details') {
+        if (user.role !== 'admin') {
+          return res.status(403).json({ error: 'Not authorized to view user levy details' });
+        }
+        
+        const userDetails = getUserAdminLevyDetails();
+        return res.status(200).json({ userDetails });
       }
       
       // Get admin levy configuration (admin only)

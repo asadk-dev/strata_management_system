@@ -95,7 +95,10 @@ export default function ForumPost() {
               <FiArrowLeft className="mr-2" /> Back to Forums
             </Link>
             <button
-              onClick={logout}
+              onClick={() => {
+                logout();
+                router.push('/');
+              }}
               className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center mr-2"
             >
               <FiLogOut className="mr-2" /> Logout

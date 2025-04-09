@@ -1,64 +1,164 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
+import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
 
-const Contact = () => {
+export default function Contact() {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+  const [status, setStatus] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus('submitting');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setStatus('success');
+        setFormData({
+          name: '',
+          email: '',
+          subject: '',
+          message: ''
+        });
+      } else {
+        setStatus('error');
+      }
+    } catch (error) {
+      setStatus('error');
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50">
       <Head>
-        <title>Contact - Building Management</title>
-        <meta name="description" content="Contact our building management team" />
+        <title>Contact Us - Strata Management System</title>
+        <meta name="description" content="Contact our strata management team" />
       </Head>
 
-      <header className="bg-blue-600 text-white p-4">
-        <Link href="/" className="text-2xl font-bold">Start Building Management</Link>
-      </header>
+      <main className="container mx-auto px-4 py-8">
+        <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>
 
-      <main className="container mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">Contact Us</h1>
-        <div className="max-w-lg mx-auto">
-          <form className="space-y-4">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                required
-              />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-2xl font-semibold mb-6">Get in Touch</h2>
+            <div className="space-y-4">
+              <div className="flex items-center">
+                <FiMail className="text-2xl text-blue-600 mr-4" />
+                <div>
+                  <h3 className="font-semibold">Email</h3>
+                  <p className="text-gray-600">support@stratamanagement.com</p>
+                </div>
+              </div>
+              <div className="flex items-center">
+                <FiPhone className="text-2xl text-blue-600 mr-4" />
+                <div>
+                  <h3 className="font-semibold">Phone</h3>
+                  <p className="text-gray-600">(02) 1234 5678</p>
+                </div>
+              </div>
+              <div className="flex items-center">
+                <FiMapPin className="text-2xl text-blue-600 mr-4" />
+                <div>
+                  <h3 className="font-semibold">Address</h3>
+                  <p className="text-gray-600">123 Strata Street, Sydney NSW 2000</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium text-gray-700">Message</label>
-              <textarea
-                id="message"
-                name="message"
-                rows="4"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                required
-              ></textarea>
-            </div>
-            <button
-              type="submit"
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-            >
-              Send Message
-            </button>
-          </form>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="subject" className="block text-sm font-medium text-gray-700">Subject</label>
+                <input
+                  type="text"
+                  id="subject"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  required
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label htmlFor="message" className="block text-sm font-medium text-gray-700">Message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  required
+                  rows="4"
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={status === 'submitting'}
+                className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+              >
+                {status === 'submitting' ? 'Sending...' : 'Send Message'}
+              </button>
+              {status === 'success' && (
+                <div className="text-green-600 text-center">
+                  Your message has been received. We will get back to you soon.
+                </div>
+              )}
+              {status === 'error' && (
+                <div className="text-red-600 text-center">
+                  There was an error sending your message. Please try again.
+                </div>
+              )}
+            </form>
+          </div>
         </div>
       </main>
     </div>
   );
-};
-
-export default Contact;
+}

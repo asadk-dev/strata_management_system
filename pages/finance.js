@@ -190,7 +190,10 @@ const Finance = () => {
         return;
       }
 
-      if (type === 'withdraw' && numAmount > (financeData?.userBalances?.[user.username]?.balance || 0)) {
+      // Get the current balance from financeData
+      const currentBalance = financeData?.balance || 0;
+
+      if (type === 'withdraw' && numAmount > currentBalance) {
         alert('Insufficient funds');
         return;
       }
@@ -215,26 +218,13 @@ const Finance = () => {
       }
 
       const data = await response.json();
-      setFinanceData(prev => {
-        // Initialize userBalances if it doesn't exist
-        const currentBalances = prev.userBalances || {};
-        const currentUserBalance = currentBalances[user.username] || { balance: 0 };
-        
-        return {
-          ...prev,
-          userBalances: {
-            ...currentBalances,
-            [user.username]: {
-              ...currentUserBalance,
-              balance: type === 'deposit' 
-                ? (currentUserBalance.balance || 0) + numAmount
-                : (currentUserBalance.balance || 0) - numAmount
-            }
-          }
-        };
-      });
+      setFinanceData(prev => ({
+        ...prev,
+        balance: type === 'deposit' 
+          ? (prev.balance || 0) + numAmount
+          : (prev.balance || 0) - numAmount
+      }));
       
-      alert(`${type === 'deposit' ? 'Deposit' : 'Withdrawal'} successful!`);
       setShowDepositModal(false);
       setAmount('');
       loadAllData();

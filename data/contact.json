@@ -1,0 +1,13 @@
+{
+  "messages": [
+    {
+      "id": "1744173720805",
+      "name": "Test",
+      "email": "test@email.com",
+      "subject": "Enquiry About Feature",
+      "message": "This is a test to see how this feature works.",
+      "date": "2025-04-09T04:42:00.805Z",
+      "status": "new"
+    }
+  ]
+}

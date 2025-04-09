@@ -1,8 +1,13 @@
 {
+  "/api/edge/greeting": "pages/api/edge/greeting.js",
+  "/api/edge/date": "pages/api/edge/date.js",
+  "/api/edge/time": "pages/api/edge/time.js",
+  "/api/edge/meeting-countdown": "pages/api/edge/meeting-countdown.js",
+  "/api/edge/treasurer-budget": "pages/api/edge/treasurer-budget.js",
+  "/api/edge/building-rules": "static/webpack/pages/api/edge/building-rules.8a89b3937f9a6f5e.hot-update.js",
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/": "pages/index.js",
-  "/unit-management": "pages/unit-management.js",
-  "/about": "pages/about.js"
+  "/dashboard": "pages/dashboard.js",
+  "/": "pages/index.js"
 }

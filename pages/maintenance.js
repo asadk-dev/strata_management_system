@@ -307,12 +307,13 @@ const Maintenance = () => {
       case 'charged':
         filtered = filtered.filter(request => 
           request.status === 'completed' && 
-          request.charge > 0
+          request.charge > 0 && 
+          !request.paid
         );
         break;
       case 'previous':
         filtered = filtered.filter(request => 
-          request.status === 'completed' || 
+          (request.status === 'completed' && request.paid) || 
           request.status === 'cancelled'
         );
         break;
@@ -328,7 +329,6 @@ const Maintenance = () => {
     const canEdit = isAdmin || isSecretary || isOwner;
     const canDelete = isAdmin || isSecretary;
     const canUpdateStatus = isAdmin || isSecretary;
-    const canCharge = isAdmin || isSecretary;
 
     return (
       <tr key={request.id} className="hover:bg-gray-50">
@@ -350,16 +350,7 @@ const Maintenance = () => {
           </span>
         </td>
         <td className="px-6 py-4 whitespace-nowrap">
-          {request.status === 'completed' ? (
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-              request.status === 'completed' ? 'bg-green-100 text-green-800' :
-              request.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
-              request.status === 'cancelled' ? 'bg-gray-100 text-gray-800' :
-              'bg-red-100 text-red-800'
-            }`}>
-              {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-            </span>
-          ) : canUpdateStatus ? (
+          {canUpdateStatus ? (
             <select
               value={request.status}
               onChange={(e) => handleStatusUpdate(request.id, e.target.value)}
@@ -368,12 +359,14 @@ const Maintenance = () => {
               <option value="pending">Pending</option>
               <option value="in_progress">In Progress</option>
               <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
             </select>
           ) : (
             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-              request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+              request.status === 'completed' ? 'bg-green-100 text-green-800' :
               request.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
-              'bg-gray-100 text-gray-800'
+              request.status === 'cancelled' ? 'bg-gray-100 text-gray-800' :
+              'bg-yellow-100 text-yellow-800'
             }`}>
               {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
             </span>
@@ -499,9 +492,8 @@ const Maintenance = () => {
                     className="w-full border rounded px-2 py-1 text-sm"
                   >
                     <option value="all">All Statuses</option>
-                    <option value="open">Open</option>
+                    <option value="pending">Pending</option>
                     <option value="in_progress">In Progress</option>
-                    <option value="charged">Charged</option>
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
                   </select>

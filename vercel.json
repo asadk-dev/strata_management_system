@@ -1,14 +1,16 @@
 {
-  "env": {
-    "NEXT_PUBLIC_BUILDING_NAME": "Strata Towers",
-    "NEXT_PUBLIC_BUILDING_ADDRESS": "123 Strata Street, Sydney NSW 2000",
-    "NEXT_PUBLIC_TOTAL_UNITS": "37",
-    "NEXT_PUBLIC_BUILDING_SIZE": "5000",
-    "NEXT_PUBLIC_BUILDING_YEAR": "2015",
-    "NEXT_PUBLIC_BUILDING_FLOORS": "10",
-    "NEXT_PUBLIC_BUILDING_FEATURES": "Swimming Pool, Gym, Rooftop Garden, Underground Parking",
-    "NEXT_PUBLIC_MANAGEMENT_COMPANY": "Strata Management Solutions",
-    "NEXT_PUBLIC_MANAGEMENT_EMAIL": "management@stratatowers.com",
-    "NEXT_PUBLIC_MANAGEMENT_PHONE": "(02) 1234 5678"
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_BUILDING_NAME": "Strata Towers",
+      "NEXT_PUBLIC_BUILDING_ADDRESS": "123 Strata Street, Sydney NSW 2000",
+      "NEXT_PUBLIC_TOTAL_UNITS": "37",
+      "NEXT_PUBLIC_BUILDING_SIZE": "5000",
+      "NEXT_PUBLIC_BUILDING_YEAR": "2015",
+      "NEXT_PUBLIC_BUILDING_FLOORS": "10",
+      "NEXT_PUBLIC_BUILDING_FEATURES": "Swimming Pool, Gym, Rooftop Garden, Underground Parking",
+      "NEXT_PUBLIC_MANAGEMENT_COMPANY": "Strata Management Solutions",
+      "NEXT_PUBLIC_MANAGEMENT_EMAIL": "management@stratatowers.com",
+      "NEXT_PUBLIC_MANAGEMENT_PHONE": "(02) 1234 5678"
+    }
   }
 }

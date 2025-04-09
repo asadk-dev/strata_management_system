@@ -74,21 +74,21 @@ export default function Contact() {
                 <FiMail className="text-2xl text-blue-600 mr-4" />
                 <div>
                   <h3 className="font-semibold">Email</h3>
-                  <p className="text-gray-600">support@stratamanagement.com</p>
+                  <p className="text-gray-600">{process.env.NEXT_PUBLIC_MANAGEMENT_EMAIL}</p>
                 </div>
               </div>
               <div className="flex items-center">
                 <FiPhone className="text-2xl text-blue-600 mr-4" />
                 <div>
                   <h3 className="font-semibold">Phone</h3>
-                  <p className="text-gray-600">(02) 1234 5678</p>
+                  <p className="text-gray-600">{process.env.NEXT_PUBLIC_MANAGEMENT_PHONE}</p>
                 </div>
               </div>
               <div className="flex items-center">
                 <FiMapPin className="text-2xl text-blue-600 mr-4" />
                 <div>
                   <h3 className="font-semibold">Address</h3>
-                  <p className="text-gray-600">123 Strata Street, Sydney NSW 2000</p>
+                  <p className="text-gray-600">{process.env.NEXT_PUBLIC_BUILDING_ADDRESS}</p>
                 </div>
               </div>
             </div>

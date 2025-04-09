@@ -12,5 +12,6 @@
       "NEXT_PUBLIC_MANAGEMENT_EMAIL": "management@stratatowers.com",
       "NEXT_PUBLIC_MANAGEMENT_PHONE": "(02) 1234 5678"
     }
-  }
+  },
+  "regions": ["syd1"]
 }

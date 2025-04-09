@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
 import ProtectedRoute from '../components/ProtectedRoute';
+import { useRouter } from 'next/router';
 
 const Finance = () => {
   const { user, logout } = useAuth();
@@ -24,11 +25,27 @@ const Finance = () => {
   const [showUserLevyDetailsModal, setShowUserLevyDetailsModal] = useState(false);
   const [userLevyDetails, setUserLevyDetails] = useState([]);
   const [loadingUserLevyDetails, setLoadingUserLevyDetails] = useState(false);
+  const router = useRouter();
+
+  // Permission flags
+  const canManageFinance = user?.role === 'admin' || user?.role === 'treasurer';
+  const isReadOnlyViewer = user?.role === 'committee_member' || user?.role === 'user' || user?.role === 'secretary' || user?.role === 'chairperson';
 
   useEffect(() => {
-    // Load all data at once
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson'].includes(user.role)) {
+      router.push('/dashboard');
+      return;
+    }
     loadAllData();
-  }, []);
+  }, [user]);
+
+  if (!user || !['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson'].includes(user.role)) {
+    return null;
+  }
 
   // Helper to get auth header for API requests
   const getAuthHeader = () => {
@@ -125,8 +142,8 @@ const Finance = () => {
         console.error('Failed to fetch upcoming admin levies');
       }
       
-      // Fetch admin levies configuration if user is admin
-      if (user?.role === 'admin') {
+      // Fetch admin levies configuration if user is admin or treasurer
+      if (user?.role === 'admin' || user?.role === 'treasurer') {
         const adminLeviesConfigResponse = await fetch('/api/admin-levies?action=config', {
           headers: {
             'Content-Type': 'application/json',
@@ -449,14 +466,21 @@ const Finance = () => {
     // Get the user's unit count from financeData
     const unitCount = financeData?.unitCount || 1;
 
-    // Get the first user's levies (since we're showing for a single user)
-    const userLevies = leviesArray.length > 0 ? leviesArray[0]?.levies || [] : [];
+    // For admin/treasurer, show all users' levies
+    // For regular users, show only their levies
+    const userLevies = canManageFinance ? 
+      leviesArray.flatMap(user => user.levies || []) :
+      (leviesArray.length > 0 ? leviesArray[0]?.levies || [] : []);
 
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
-        <h2 className="text-xl font-semibold mb-4">Upcoming Administration Charges</h2>
+        <h2 className="text-xl font-semibold mb-4">
+          {canManageFinance ? 'All Upcoming Administration Charges' : 'Your Upcoming Administration Charges'}
+        </h2>
         <p className="text-sm text-gray-600 mb-4">
-          These are the scheduled administration charges that will be automatically applied to your account.
+          {canManageFinance 
+            ? 'These are the scheduled administration charges that will be automatically applied to all units.'
+            : 'These are the scheduled administration charges that will be automatically applied to your account.'}
           No action is required - they will be processed on the due date.
         </p>
         
@@ -465,6 +489,9 @@ const Finance = () => {
             <table className="min-w-full bg-white">
               <thead className="bg-gray-100">
                 <tr>
+                  {canManageFinance && (
+                    <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Unit</th>
+                  )}
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Description</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Base Amount</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Units Owned</th>
@@ -476,6 +503,11 @@ const Finance = () => {
               <tbody className="divide-y divide-gray-200">
                 {userLevies.map(levy => (
                   <tr key={levy.id} className="hover:bg-gray-50">
+                    {canManageFinance && (
+                      <td className="py-3 px-4">
+                        {levy.unitNumber}
+                      </td>
+                    )}
                     <td className="py-3 px-4">
                       <div className="font-medium">{levy.title || 'Untitled Levy'}</div>
                       <div className="text-xs text-gray-500">{levy.description || 'No description'}</div>
@@ -500,7 +532,7 @@ const Finance = () => {
               </tbody>
               <tfoot className="bg-gray-50">
                 <tr>
-                  <td colSpan="6" className="py-3 px-4">
+                  <td colSpan={canManageFinance ? 7 : 6} className="py-3 px-4">
                     <div className="flex justify-between items-center">
                       <div className="text-sm text-gray-600">
                         Total Units: {unitCount}
@@ -541,11 +573,6 @@ const Finance = () => {
       .filter(levy => isPendingAndForUser(levy) && levy.maintenanceId)
       .sort(sortByDueDate);
 
-    // Filter administration levies that are already charged (not upcoming)
-    const adminLevies = levies
-      .filter(levy => isPendingAndForUser(levy) && !levy.maintenanceId && levy.category === 'administration')
-      .sort(sortByDueDate);
-
     // Render a maintenance levy item with pay button
     const renderMaintenanceLevyItem = (levy) => (
       <div key={levy.id} className="border-b pb-4">
@@ -578,50 +605,15 @@ const Finance = () => {
       </div>
     );
 
-    // Render an admin levy item with pay button
-    const renderAdminLevyItem = (levy) => (
-      <div key={levy.id} className="border-b pb-4">
-        <div className="flex justify-between items-start mb-2">
-          <div>
-            <h3 className="font-semibold">
-              {levy.title} 
-              <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
-            </h3>
-            <p className="text-sm text-gray-600">{levy.description}</p>
-            <p className="text-sm text-gray-500">
-              Created: {new Date(levy.createdAt).toLocaleDateString()}
-              {' | '}
-              Due: {new Date(levy.dueDate).toLocaleDateString()}
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              Type: {levy.subCategory || 'General'} | Frequency: {levy.frequency || 'One-time'}
-            </p>
-          </div>
-          <div className="text-right">
-            <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
-            <button
-              onClick={() => handlePayLevy(levy.id)}
-              className="block mt-2 bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
-            >
-              Pay Now
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-
     return (
-      <div className="space-y-6">
-        {/* Maintenance Levies */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Pending Maintenance Levies</h2>
-          <div className="space-y-4">
-            {maintenanceLevies.length > 0 ? (
-              maintenanceLevies.map(renderMaintenanceLevyItem)
-            ) : (
-              <p className="text-gray-500 text-center">No pending maintenance levies</p>
-            )}
-          </div>
+      <div className="bg-white p-6 rounded-lg shadow-md">
+        <h2 className="text-xl font-semibold mb-4">Pending Maintenance Levies</h2>
+        <div className="space-y-4">
+          {maintenanceLevies.length > 0 ? (
+            maintenanceLevies.map(renderMaintenanceLevyItem)
+          ) : (
+            <p className="text-gray-500 text-center">No pending maintenance levies</p>
+          )}
         </div>
       </div>
     );
@@ -631,7 +623,8 @@ const Finance = () => {
 
   // Admin Levy Configuration Section
   const renderAdminLevyConfigSection = () => {
-    if (!user || user.role !== 'admin') return null;
+    // Show this section only to admin/treasurer (committee members view finances but don't configure)
+    if (!canManageFinance) return null;
 
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -672,19 +665,22 @@ const Finance = () => {
                       {levy.frequency}
                     </td>
                     <td className="py-3 px-4">
-                      <button 
-                        onClick={() => {
-                          // Set the form values for editing
-                          setAdminLevyType(levy.id);
-                          setAdminLevyAmount(levy.amount.toString());
-                          setAdminLevyDescription(levy.description || '');
-                          setAdminLevyFrequency(levy.frequency);
-                          setShowAdminLevyModal(true);
-                        }}
-                        className="text-blue-600 hover:text-blue-800 mr-2"
-                      >
-                        Edit
-                      </button>
+                      {/* Edit button only for admin/treasurer */}
+                      {canManageFinance && (
+                         <button 
+                           onClick={() => {
+                             // Set the form values for editing
+                             setAdminLevyType(levy.id);
+                             setAdminLevyAmount(levy.amount.toString());
+                             setAdminLevyDescription(levy.description || '');
+                             setAdminLevyFrequency(levy.frequency);
+                             setShowAdminLevyModal(true);
+                           }}
+                           className="text-blue-600 hover:text-blue-800 mr-2"
+                          >
+                           Edit
+                         </button>
+                       )}
                     </td>
                   </tr>
                 ))}
@@ -694,127 +690,47 @@ const Finance = () => {
         ) : (
           <p className="text-gray-500 text-center">No administration levy configurations found</p>
         )}
+        
+        {/* Add New Button - only for admin/treasurer */}
+        {canManageFinance && (
+             <div className="mt-4">
+                 <button
+                     onClick={() => setShowAdminLevyModal(true)} // Assuming modal opens blank for create
+                     className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+                 >
+                     Create New Admin Levy
+                 </button>
+             </div>
+         )}
       </div>
     );
   };
 
   // Render sections based on user role
   const renderFinanceSections = () => {
-    if (!financeData) return null;
+    if (loading) return <div className="text-center p-4">Loading...</div>;
+    if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
+    if (!financeData) return <div className="text-center p-4">No finance data available</div>;
 
-    // Check if data has the admin structure (with funds property)
-    const isAdminData = financeData?.funds && 
-                        financeData.funds.capitalWorks && 
-                        financeData.funds.administration;
-    
-    const adminView = (
-      <div>
-        {/* Admin Levy Configuration Section */}
-        {renderAdminLevyConfigSection()}
-        
-        {/* Charged Levies Section */}
-        {renderChargedLevies()}
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-          {/* Capital Works Fund */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
-            <p className="text-2xl font-bold text-green-600 mb-4">
-              ${isAdminData ? financeData.funds.capitalWorks.balance.toFixed(2) : '0.00'}
-            </p>
-            <div className="mt-4">
-              <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
-              {isAdminData && financeData.funds.capitalWorks.transactions.length > 0 ? (
-                <div className="space-y-2">
-                  {financeData.funds.capitalWorks.transactions.slice(0, 5).map(
-                    (transaction) => (
-                      <div
-                        key={transaction.id}
-                        className="flex justify-between items-center py-2 border-b"
-                      >
-                        <div>
-                          <p className="font-medium">{transaction.description}</p>
-                          <p className="text-sm text-gray-500">
-                            {new Date(transaction.date).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <p
-                          className={`font-semibold ${transaction.type === 'credit'
-                            ? 'text-green-600'
-                            : 'text-red-600'}`}
-                        >
-                          {transaction.type === 'credit' ? '+' : '-'}
-                          ${transaction.amount}
-                        </p>
-                      </div>
-                    )
-                  )}
-                </div>
-              ) : (
-                <p className="text-gray-500">No recent transactions</p>
-              )}
+    // Regular user view
+    if (user.role === 'user') {
+      return (
+        <div>
+          {/* Show upcoming administration levies at the top */}
+          {renderUpcomingAdminLevies()}
+          
+          {/* User's Balance and Pending Levies */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            {/* Pending Levies - Left Side */}
+            <div>
+              {renderPendingLevies()}
             </div>
-          </div>
 
-          {/* Administration Fund */}
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
-            <p className="text-2xl font-bold text-green-600 mb-4">
-              ${isAdminData ? financeData.funds.administration.balance.toFixed(2) : '0.00'}
-            </p>
-            <div className="mt-4">
-              <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
-              {isAdminData && financeData.funds.administration.transactions.length > 0 ? (
-                <div className="space-y-2">
-                  {financeData.funds.administration.transactions.slice(0, 5).map(
-                    (transaction) => (
-                      <div
-                        key={transaction.id}
-                        className="flex justify-between items-center py-2 border-b"
-                      >
-                        <div>
-                          <p className="font-medium">{transaction.description}</p>
-                          <p className="text-sm text-gray-500">
-                            {new Date(transaction.date).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <p
-                          className={`font-semibold ${transaction.type === 'credit'
-                            ? 'text-green-600'
-                            : 'text-red-600'}`}
-                        >
-                          {transaction.type === 'credit' ? '+' : '-'}
-                          ${transaction.amount}
-                        </p>
-                      </div>
-                    )
-                  )}
-                </div>
-              ) : (
-                <p className="text-gray-500">No recent transactions</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-
-    // Use the renderAdminLevyConfigSection function defined earlier
-    
-    const userView = (
-      <div>
-        {/* Show upcoming administration levies for all users */}
-        {renderUpcomingAdminLevies()}
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            {renderPendingLevies()}
-          </div>
-          <div>
+            {/* User's Balance - Right Side */}
             <div className="bg-white p-6 rounded-lg shadow-md">
               <h2 className="text-xl font-semibold mb-4">Your Balance</h2>
               <p className="text-3xl font-bold text-blue-600">
-                ${financeData.balance ? financeData.balance.toFixed(2) : '0.00'}
+                ${financeData.balance?.toFixed(2) || '0.00'}
               </p>
               <div className="mt-4 space-x-2">
                 <button
@@ -827,10 +743,126 @@ const Finance = () => {
             </div>
           </div>
         </div>
+      );
+    }
+
+    // Admin view
+    if (canManageFinance) {
+      return (
+        <div>
+          {/* Admin Levy Configuration Section */}
+          {renderAdminLevyConfigSection()}
+          
+          {/* Charged Levies Section */}
+          {renderChargedLevies()}
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            {/* Capital Works Fund */}
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
+              <p className="text-2xl font-bold text-green-600 mb-4">
+                ${financeData.funds?.capitalWorks?.balance?.toFixed(2) || '0.00'}
+              </p>
+              <div className="mt-4">
+                <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
+                {financeData.funds?.capitalWorks?.transactions?.length > 0 ? (
+                  <div className="space-y-2">
+                    {financeData.funds.capitalWorks.transactions.slice(0, 5).map(
+                      (transaction) => (
+                        <div
+                          key={transaction.id}
+                          className="flex justify-between items-center py-2 border-b"
+                        >
+                          <div>
+                            <p className="font-medium">{transaction.description}</p>
+                            <p className="text-sm text-gray-500">
+                              {new Date(transaction.date).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <p
+                            className={`font-semibold ${transaction.type === 'credit'
+                              ? 'text-green-600'
+                              : 'text-red-600'}`}
+                          >
+                            {transaction.type === 'credit' ? '+' : '-'}
+                            ${transaction.amount}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No recent transactions</p>
+                )}
+              </div>
+            </div>
+
+            {/* Administration Fund */}
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
+              <p className="text-2xl font-bold text-green-600 mb-4">
+                ${financeData.funds?.administration?.balance?.toFixed(2) || '0.00'}
+              </p>
+              <div className="mt-4">
+                <h3 className="text-lg font-semibold mb-2">Recent Transactions</h3>
+                {financeData.funds?.administration?.transactions?.length > 0 ? (
+                  <div className="space-y-2">
+                    {financeData.funds.administration.transactions.slice(0, 5).map(
+                      (transaction) => (
+                        <div
+                          key={transaction.id}
+                          className="flex justify-between items-center py-2 border-b"
+                        >
+                          <div>
+                            <p className="font-medium">{transaction.description}</p>
+                            <p className="text-sm text-gray-500">
+                              {new Date(transaction.date).toLocaleDateString()}
+                            </p>
+                          </div>
+                          <p
+                            className={`font-semibold ${transaction.type === 'credit'
+                              ? 'text-green-600'
+                              : 'text-red-600'}`}
+                          >
+                            {transaction.type === 'credit' ? '+' : '-'}
+                            ${transaction.amount}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No recent transactions</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Committee member view
+    return (
+      <div>
+        {/* Committee members see the same fund balances/transactions as admin/treasurer */} 
+        {/* Charged Levies Section (view only) */}
+        {renderChargedLevies()} 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4">Capital Works Fund</h2>
+            <p className="text-2xl font-bold text-green-600 mb-4">
+              ${financeData.funds?.capitalWorks?.balance?.toFixed(2) || '0.00'}
+            </p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4">Administration Fund</h2>
+            <p className="text-2xl font-bold text-green-600 mb-4">
+              ${financeData.funds?.administration?.balance?.toFixed(2) || '0.00'}
+            </p>
+          </div>
+        </div>
       </div>
     );
-
-    return user?.role === 'admin' ? adminView : userView;
   };
 
   // Render the component content based on loading state
@@ -868,8 +900,8 @@ const Finance = () => {
           </div>
         </div>
 
-        {/* Deposit/Withdraw Modal */}
-        {showDepositModal && (
+        {/* Deposit/Withdraw Modal - Show only if not read-only viewer */}
+        {!isReadOnlyViewer && showDepositModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <h2 className="text-2xl font-bold mb-4">Deposit/Withdraw Funds</h2>
@@ -914,8 +946,8 @@ const Finance = () => {
           </div>
         )}
 
-        {/* Administration Levy Modal */}
-        {showAdminLevyModal && (
+        {/* Administration Levy Modal - Show only if can manage finance */}
+        {canManageFinance && showAdminLevyModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <h2 className="text-2xl font-bold mb-4">
@@ -1112,7 +1144,7 @@ const Finance = () => {
 
 const FinancePage = () => {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute allowedRoles={['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson']}>
       <Finance />
     </ProtectedRoute>
   );

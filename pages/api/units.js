@@ -37,9 +37,9 @@ export default async function handler(req, res) {
 
     // Get all units (admin only)
     if (action === 'all') {
-      // Validate admin permissions
-      if (user.role !== 'admin') {
-        return res.status(403).json({ error: 'Forbidden: Admin access required' });
+      // Validate admin or secretary permissions
+      if (user.role !== 'admin' && user.role !== 'secretary') {
+        return res.status(403).json({ error: 'Forbidden: Admin or secretary access required' });
       }
       
       // Get users data to include names with units
@@ -75,9 +75,9 @@ export default async function handler(req, res) {
     
     // Get available units (unassigned)
     if (action === 'available') {
-      // Validate admin permissions for this action
-      if (user.role !== 'admin') {
-        return res.status(403).json({ error: 'Forbidden: Admin access required' });
+      // Validate admin or secretary permissions for this action
+      if (user.role !== 'admin' && user.role !== 'secretary') {
+        return res.status(403).json({ error: 'Forbidden: Admin or secretary access required' });
       }
       
       const availableUnits = unitsData.units.filter(unit => unit.owner === null);
@@ -90,9 +90,9 @@ export default async function handler(req, res) {
 
   // POST request - update unit assignment
   if (req.method === 'POST') {
-    // Validate admin permissions
-    if (user.role !== 'admin') {
-      return res.status(403).json({ error: 'Forbidden: Admin access required' });
+    // Validate admin or secretary permissions
+    if (user.role !== 'admin' && user.role !== 'secretary') {
+      return res.status(403).json({ error: 'Forbidden: Admin or secretary access required' });
     }
     
     const { action, unitNumber, username } = req.body;

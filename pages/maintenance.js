@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
+import { useRouter } from 'next/router';
 
 const Maintenance = () => {
   const { user } = useAuth();
+  const router = useRouter();
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -24,10 +26,6 @@ const Maintenance = () => {
   const [chargeAmount, setChargeAmount] = useState('');
   const [showChargeModal, setShowChargeModal] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState(null);
-
-  useEffect(() => {
-    fetchRequests();
-  }, []);
 
   const getAuthHeader = () => {
     if (!user) return {};
@@ -50,6 +48,22 @@ const Maintenance = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    if (!['admin', 'secretary', 'user'].includes(user.role)) {
+      router.push('/dashboard');
+      return;
+    }
+    fetchRequests();
+  }, [user, router]);
+
+  if (!user || !['admin', 'secretary', 'user'].includes(user.role)) {
+    return null;
+  }
 
   const handleCreate = async (e) => {
     e.preventDefault();

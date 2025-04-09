@@ -3,12 +3,12 @@
     {
       "id": "unique-id",
       "title": "Insurance Certificate",
-      "type": "insurance",
+      "type": "general",
       "unitNumber": "101",
       "uploadedBy": "admin",
       "uploadedAt": "2025-04-05T01:52:30.000Z",
       "fileName": "unit101_insurance.pdf",
-      "path": "/documents/insurance/unit101_insurance.pdf"
+      "path": "/documents/general/unit101_insurance.pdf"
     },
     {
       "id": "another-id",
@@ -23,12 +23,12 @@
     {
       "id": "865cbd38-5e5f-47a0-be71-e282cd49b09d",
       "title": "Test Certificiate",
-      "type": "insurance",
+      "type": "general",
       "unitNumber": "63",
       "uploadedBy": "admin",
       "uploadedAt": "2025-04-05T02:19:50.751Z",
       "fileName": "1743819590668_dbpsn4etf.pdf",
-      "path": "/documents/insurance/1743819590668_dbpsn4etf.pdf"
+      "path": "/documents/general/1743819590668_dbpsn4etf.pdf"
     }
   ]
 }

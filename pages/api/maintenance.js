@@ -53,7 +53,7 @@ export default async function handler(req, res) {
       const userUnits = unitsData.units.filter(unit => unit.owner === user.username).map(unit => unit.unitNumber);
       
       // Filter requests based on user role and unit numbers
-      const filteredRequests = user.role === 'admin' 
+      const filteredRequests = (user.role === 'admin' || user.role === 'secretary')
         ? requests 
         : requests.filter(req => userUnits.includes(req.unitNumber));
 

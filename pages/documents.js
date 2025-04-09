@@ -9,14 +9,18 @@ const Documents = () => {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedType, setSelectedType] = useState('all');
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState(null);
+  const [uploadError, setUploadError] = useState(null);
+  const [deleteError, setDeleteError] = useState(null);
   const [newDocument, setNewDocument] = useState({
     title: '',
-    type: 'insurance',
+    type: 'general',
     unitNumber: '',
     file: null
   });
-  const [selectedType, setSelectedType] = useState('all');
 
   useEffect(() => {
     fetchDocuments();
@@ -46,8 +50,16 @@ const Documents = () => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!user || user.role !== 'admin') {
-      alert('Only admin can upload documents');
+    
+    // Check if the user has permission to upload this type of document
+    const canUpload = user && (
+      user.role === 'admin' || 
+      (user.role === 'treasurer' && newDocument.type === 'financial') ||
+      (user.role === 'secretary' && newDocument.type === 'general') // Secretary can upload general
+    );
+
+    if (!canUpload) {
+      alert('You do not have permission to upload this type of document.');
       return;
     }
 
@@ -82,7 +94,7 @@ const Documents = () => {
       const data = await response.json();
       setDocuments([...documents, data]);
       setShowUploadModal(false);
-      setNewDocument({ title: '', type: 'insurance', unitNumber: '', file: null });
+      setNewDocument({ title: '', type: 'general', unitNumber: '', file: null });
     } catch (err) {
       setError(err.message);
     }
@@ -90,6 +102,25 @@ const Documents = () => {
 
   const handleDelete = async (id) => {
     if (!confirm('Are you sure you want to delete this document?')) return;
+
+    // Find the document to check its type for permission
+    const docToDelete = documents.find(doc => doc.id === id);
+    if (!docToDelete) {
+        setError("Document not found.");
+        return;
+    }
+
+    // Check permissions for deletion (Admin can delete any, Treasurer only financial, Secretary only general)
+    const canDelete = user && (
+        user.role === 'admin' ||
+        (user.role === 'treasurer' && docToDelete.type === 'financial') ||
+        (user.role === 'secretary' && docToDelete.type === 'general')
+    );
+
+    if (!canDelete) {
+        alert('You do not have permission to delete this type of document.');
+        return;
+    }
 
     try {
       const response = await fetch(`/api/documents/${id}`, {
@@ -103,9 +134,76 @@ const Documents = () => {
     }
   };
 
-  const filteredDocuments = documents.filter(doc => 
-    selectedType === 'all' || doc.type === selectedType
+  // Define accessible document types based on role
+  const getAccessibleTypes = () => {
+    if (!user) return [];
+    switch (user.role) {
+      case 'admin':
+        return ['general', 'financial'];
+      case 'treasurer':
+        return ['financial'];
+      case 'secretary':
+        return ['general'];
+      case 'committee_member':
+        return ['general', 'financial'];
+      case 'chairperson':
+        return ['general'];
+      case 'user':
+        return ['general', 'financial'];
+      default:
+        return [];
+    }
+  };
+  const accessibleTypes = getAccessibleTypes();
+
+  // Filter documents based on selected type AND user role permissions
+  const filteredDocuments = documents.filter(doc => {
+    if (!user) return false;
+    // 1. For admins, if "all" is selected, show all documents
+    if (user.role === 'admin' && selectedType === 'all') {
+      return true;
+    }
+    // 2. Check if the document type is accessible to the user's role
+    if (!accessibleTypes.includes(doc.type)) {
+      return false;
+    }
+    // 3. Check if the type matches the filter (if filter is not 'all')
+    if (selectedType !== 'all' && doc.type !== selectedType) {
+      return false;
+    }
+    // 4. For regular users, only show documents for their unit
+    if (user.role === 'user' && doc.unitNumber !== user.unitNumber) {
+      return false;
+    }
+    return true;
+  });
+
+  // Get available document types for the filter dropdown
+  const getFilterOptions = () => {
+    if (!user) return [];
+    const options = [];
+    // Add "All Documents" option for admin, regular users, and committee members
+    if (user.role === 'admin' || user.role === 'user' || user.role === 'committee_member') {
+      options.push({ value: 'all', label: 'All Documents' });
+    }
+    if (accessibleTypes.includes('general')) {
+      options.push({ value: 'general', label: 'General Documents' });
+    }
+    if (accessibleTypes.includes('financial')) {
+      options.push({ value: 'financial', label: 'Financial Documents' });
+    }
+    return options;
+  };
+
+  const filterOptions = getFilterOptions();
+
+  // Determine upload/delete permissions (remains the same)
+  const canUserManageDocuments = user && (
+    user.role === 'admin' || 
+    user.role === 'treasurer' || 
+    user.role === 'secretary'
   );
+  const canUserUploadAny = user && (user.role === 'admin' || user.role === 'treasurer' || user.role === 'secretary');
 
   if (loading) return <div className="text-center p-4">Loading...</div>;
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
@@ -135,7 +233,7 @@ const Documents = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-3xl font-bold">Document Storage</h1>
-          {user?.role === 'admin' && (
+          {canUserUploadAny && (
             <button
               onClick={() => setShowUploadModal(true)}
               className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
@@ -146,14 +244,18 @@ const Documents = () => {
         </div>
 
         <div className="mb-6">
+          <label htmlFor="doc-type-filter" className="sr-only">Filter by document type</label>
           <select
+            id="doc-type-filter"
             className="border rounded-md px-4 py-2"
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
           >
-            <option value="all">All Documents</option>
-            <option value="insurance">Insurance Certificates</option>
-            <option value="financial">Financial Reports</option>
+            {filterOptions.map(option => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -169,50 +271,58 @@ const Documents = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {filteredDocuments.map((doc) => (
-                <tr key={doc.id}>
-                  <td className="px-6 py-4">
-                    <div className="text-sm font-medium text-blue-600">
-                      <a href={doc.path} target="_blank" rel="noopener noreferrer">
-                        {doc.title}
-                      </a>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                      ${doc.type === 'insurance' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'}`}>
-                      {doc.type.charAt(0).toUpperCase() + doc.type.slice(1)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">Unit {doc.unitNumber}</td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
-                    {new Date(doc.uploadedAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 text-sm">
-                    <a
-                      href={doc.path}
-                      download
-                      className="text-blue-600 hover:text-blue-800 mr-4"
-                    >
-                      Download
-                    </a>
-                    {user?.role === 'admin' && (
-                      <button
-                        onClick={() => handleDelete(doc.id)}
-                        className="text-red-600 hover:text-red-800"
+              {filteredDocuments.length > 0 ? (
+                 filteredDocuments.map((doc) => (
+                  <tr key={doc.id}>
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-medium text-blue-600">
+                        <a href={doc.path} target="_blank" rel="noopener noreferrer">
+                          {doc.title}
+                        </a>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                        ${doc.type === 'general' ? 'bg-purple-100 text-purple-800' : 
+                          doc.type === 'financial' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'}`}>
+                        {doc.type.charAt(0).toUpperCase() + doc.type.slice(1).replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-sm text-gray-500">Unit {doc.unitNumber}</td>
+                    <td className="px-6 py-4 text-sm text-gray-500">
+                      {new Date(doc.uploadedAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 text-sm">
+                      <a
+                        href={doc.path}
+                        download
+                        className="text-blue-600 hover:text-blue-800 mr-4"
                       >
-                        Delete
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                        Download
+                      </a>
+                      {canUserManageDocuments && 
+                       ((user.role === 'admin') || 
+                        (user.role === 'treasurer' && doc.type === 'financial') || 
+                        (user.role === 'secretary' && doc.type === 'general')) && (
+                        <button
+                          onClick={() => handleDelete(doc.id)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                 ))
+              ) : (
+                 <tr><td colSpan="5" className="text-center py-4 text-gray-500">No documents match the current filter or permissions.</td></tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {showUploadModal && (
+      {showUploadModal && canUserUploadAny && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg p-6 w-full max-w-lg">
             <h2 className="text-2xl font-bold mb-4">Upload Document</h2>
@@ -237,9 +347,12 @@ const Documents = () => {
                   className="w-full px-3 py-2 border rounded-md"
                   value={newDocument.type}
                   onChange={(e) => setNewDocument({ ...newDocument, type: e.target.value })}
+                  disabled={ (user?.role === 'secretary' && newDocument.type !== 'general') || (user?.role === 'treasurer' && newDocument.type !== 'financial') }
                 >
-                  <option value="insurance">Insurance Certificate</option>
-                  <option value="financial">Financial Report</option>
+                  {(user?.role === 'admin' || user?.role === 'secretary') && 
+                    <option value="general">General Document</option>} 
+                  {(user?.role === 'admin' || user?.role === 'treasurer') && 
+                    <option value="financial">Financial Report</option>} 
                 </select>
               </div>
               <div className="mb-4">

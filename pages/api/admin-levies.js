@@ -212,14 +212,14 @@ const calculateNextDueDate = (levy) => {
 };
 
 // Function to get all upcoming admin levies for a specific user or all users
-const getUpcomingAdminLevies = (username = null) => {
+const getUpcomingAdminLevies = (username = null, userRole = null) => {
   const config = getAdminLeviesConfig();
   const units = getAllUnitsAndContacts();
   const upcomingLevies = [];
   
-  // Get the user's units if username is provided
+  // Get the user's units if username is provided and user is not admin/treasurer
   let userUnits = [];
-  if (username) {
+  if (username && userRole !== 'admin' && userRole !== 'treasurer') {
     const unitsData = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'units.json'), 'utf8'));
     userUnits = unitsData.units.filter(unit => unit.owner === username).map(unit => unit.unitNumber);
   }
@@ -231,10 +231,13 @@ const getUpcomingAdminLevies = (username = null) => {
       if (!unit.primaryContact) return;
       
       // Skip if we're filtering by username and this unit's primary contact doesn't match
-      if (username && unit.primaryContact.username !== username) return;
+      // (only for non-admin/treasurer users)
+      if (username && userRole !== 'admin' && userRole !== 'treasurer' && 
+          unit.primaryContact.username !== username) return;
       
-      // Skip if the user doesn't own this unit
-      if (username && !userUnits.includes(unit.unitNumber)) return;
+      // Skip if the user doesn't own this unit (only for non-admin/treasurer users)
+      if (username && userRole !== 'admin' && userRole !== 'treasurer' && 
+          !userUnits.includes(unit.unitNumber)) return;
       
       const nextDueDate = calculateNextDueDate(levyConfig);
       
@@ -404,13 +407,14 @@ export default async function handler(req, res) {
       // Get upcoming admin levies
       if (action === 'upcoming') {
         // Regular users can only get their own upcoming levies
-        if (user.role !== 'admin' && username && username !== user.username) {
+        if (user.role !== 'admin' && user.role !== 'treasurer' && username && username !== user.username) {
           return res.status(403).json({ error: 'Not authorized to view other users\'s levies' });
         }
         
-        // Get upcoming levies for the specified user or all users if admin
+        // Get upcoming levies for the specified user or all users if admin/treasurer
         const upcomingLevies = getUpcomingAdminLevies(
-          user.role === 'admin' ? username : user.username
+          user.role === 'admin' || user.role === 'treasurer' ? username : user.username,
+          user.role
         );
         
         return res.status(200).json(upcomingLevies);
@@ -426,9 +430,9 @@ export default async function handler(req, res) {
         return res.status(200).json({ userDetails });
       }
       
-      // Get admin levy configuration (admin only)
+      // Get admin levy configuration (admin and treasurer only)
       if (action === 'config') {
-        if (user.role !== 'admin') {
+        if (user.role !== 'admin' && user.role !== 'treasurer') {
           return res.status(403).json({ error: 'Not authorized' });
         }
         
@@ -445,7 +449,7 @@ export default async function handler(req, res) {
       );
       
       // For regular users, only return their own levies
-      if (user.role !== 'admin') {
+      if (user.role !== 'admin' && user.role !== 'treasurer') {
         adminLevies = adminLevies.filter(levy => 
           levy.chargedTo === user.username || 
           levy.unitNumber === user.unitNumber
@@ -458,8 +462,8 @@ export default async function handler(req, res) {
       res.status(500).json({ error: 'Failed to fetch administration levies' });
     }
   } 
-  // All other methods require admin role
-  else if (user.role !== 'admin') {
+  // All other methods require admin or treasurer role
+  else if (user.role !== 'admin' && user.role !== 'treasurer') {
     return res.status(403).json({ error: 'Not authorized' });
   }
   // Generate today's admin levies

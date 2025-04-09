@@ -13,5 +13,8 @@
       "NEXT_PUBLIC_MANAGEMENT_PHONE": "(02) 1234 5678"
     }
   },
-  "regions": ["syd1"]
+  "regions": ["syd1"],
+  "github": {
+    "silent": true
+  }
 }

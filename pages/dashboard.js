@@ -14,7 +14,7 @@ const Dashboard = () => {
         title: 'Documents',
         icon: <FiFileText className="text-4xl text-blue-500" />,
         href: '/documents',
-        roles: ['admin', 'secretary', 'user']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
       },
       {
         title: 'Maintenance',
@@ -26,13 +26,13 @@ const Dashboard = () => {
         title: 'Forum',
         icon: <FiMessageSquare className="text-4xl text-blue-500" />,
         href: '/forum',
-        roles: ['admin', 'secretary', 'user']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
       },
       {
         title: 'Strata Roll',
         icon: <FiUsers className="text-4xl text-blue-500" />,
         href: '/strata-roll',
-        roles: ['admin', 'secretary', 'user']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
       }
     ];
 
@@ -41,7 +41,7 @@ const Dashboard = () => {
         title: 'Finance',
         icon: <FiDollarSign className="text-4xl text-blue-500" />,
         href: '/finance',
-        roles: ['admin', 'user']
+        roles: ['admin', 'user', 'treasurer', 'committee_member', 'chairperson']
       });
     }
 

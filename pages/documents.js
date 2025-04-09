@@ -3,9 +3,11 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
+import { useRouter } from 'next/router';
 
 const Documents = () => {
   const { user, logout } = useAuth();
+  const router = useRouter();
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -15,15 +17,17 @@ const Documents = () => {
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [uploadError, setUploadError] = useState(null);
   const [deleteError, setDeleteError] = useState(null);
+  const [units, setUnits] = useState([]);
   const [newDocument, setNewDocument] = useState({
     title: '',
-    type: 'general',
+    type: user?.role === 'treasurer' ? 'financial' : 'general',
     unitNumber: '',
     file: null
   });
 
   useEffect(() => {
     fetchDocuments();
+    fetchUnits();
   }, []);
 
   const getAuthHeader = () => {
@@ -40,11 +44,26 @@ const Documents = () => {
       });
       if (!response.ok) throw new Error('Failed to fetch documents');
       const data = await response.json();
+      console.log('Fetched documents:', data);
+      console.log('Current user:', user);
       setDocuments(data);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchUnits = async () => {
+    try {
+      const response = await fetch('/api/units', {
+        headers: getAuthHeader()
+      });
+      if (!response.ok) throw new Error('Failed to fetch units');
+      const data = await response.json();
+      setUnits(data.units || []);
+    } catch (err) {
+      console.error('Error fetching units:', err);
     }
   };
 
@@ -101,25 +120,24 @@ const Documents = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this document?')) return;
-
-    // Find the document to check its type for permission
-    const docToDelete = documents.find(doc => doc.id === id);
-    if (!docToDelete) {
-        setError("Document not found.");
-        return;
+    const document = documents.find(doc => doc.id === id);
+    if (!document) {
+      setError('Document not found');
+      return;
     }
 
-    // Check permissions for deletion (Admin can delete any, Treasurer only financial, Secretary only general)
-    const canDelete = user && (
-        user.role === 'admin' ||
-        (user.role === 'treasurer' && docToDelete.type === 'financial') ||
-        (user.role === 'secretary' && docToDelete.type === 'general')
-    );
+    // Check if user has permission to delete this type of document
+    const canDelete = user.role === 'admin' || 
+      (user.role === 'secretary' && document.type === 'general') ||
+      (user.role === 'treasurer' && document.type === 'financial');
 
     if (!canDelete) {
-        alert('You do not have permission to delete this type of document.');
-        return;
+      setError('You do not have permission to delete this type of document');
+      return;
+    }
+
+    if (!confirm('Are you sure you want to delete this document?')) {
+      return;
     }
 
     try {
@@ -127,10 +145,20 @@ const Documents = () => {
         method: 'DELETE',
         headers: getAuthHeader()
       });
-      if (!response.ok) throw new Error('Failed to delete document');
+      
+      const data = await response.json();
+      
+      if (!response.ok) {
+        // Display the specific error message from the API
+        setError(data.error || 'Failed to delete document');
+        return;
+      }
+      
       setDocuments(documents.filter(doc => doc.id !== id));
+      setError(null);
     } catch (err) {
-      setError(err.message);
+      console.error('Error deleting document:', err);
+      setError('An error occurred while deleting the document. Please try again.');
     }
   };
 
@@ -159,24 +187,53 @@ const Documents = () => {
   // Filter documents based on selected type AND user role permissions
   const filteredDocuments = documents.filter(doc => {
     if (!user) return false;
+    
+    console.log(`Checking document: ${doc.title}, type: ${doc.type}, unit: ${doc.unitNumber}`);
+    console.log(`User role: ${user.role}, unit: ${user.unitNumber}, selected type: ${selectedType}`);
+    console.log(`Accessible types: ${accessibleTypes.join(', ')}`);
+    
     // 1. For admins, if "all" is selected, show all documents
     if (user.role === 'admin' && selectedType === 'all') {
+      console.log('Admin with all selected - showing');
       return true;
     }
+    
     // 2. Check if the document type is accessible to the user's role
     if (!accessibleTypes.includes(doc.type)) {
+      console.log(`Document type ${doc.type} not accessible to user role ${user.role} - hiding`);
       return false;
     }
+    
     // 3. Check if the type matches the filter (if filter is not 'all')
     if (selectedType !== 'all' && doc.type !== selectedType) {
+      console.log(`Document type ${doc.type} doesn't match filter ${selectedType} - hiding`);
       return false;
     }
-    // 4. For regular users, only show documents for their unit
-    if (user.role === 'user' && doc.unitNumber !== user.unitNumber) {
-      return false;
+    
+    // 4. For regular users, show documents for their unit or for all units
+    if (user.role === 'user') {
+      // Show documents for "all" units or matching user's unit
+      // Convert both to strings to ensure proper comparison
+      const docUnit = String(doc.unitNumber);
+      const userUnit = String(user.unitNumber);
+      
+      // Get all units owned by the user from the units data
+      const userOwnedUnits = units
+        .filter(unit => unit.owner === user.username)
+        .map(unit => String(unit.unitNumber));
+      
+      console.log(`User ${user.username} owns units: ${userOwnedUnits.join(', ')}`);
+      
+      const shouldShow = docUnit === 'all' || userOwnedUnits.includes(docUnit);
+      console.log(`Document ${doc.title} (unit ${docUnit}): ${shouldShow ? 'SHOWING' : 'HIDING'}`);
+      return shouldShow;
     }
+    
+    console.log('Showing document');
     return true;
   });
+  
+  console.log('Filtered documents:', filteredDocuments);
 
   // Get available document types for the filter dropdown
   const getFilterOptions = () => {
@@ -205,6 +262,11 @@ const Documents = () => {
   );
   const canUserUploadAny = user && (user.role === 'admin' || user.role === 'treasurer' || user.role === 'secretary');
 
+  const handleLogout = () => {
+    logout();
+    router.push('/');
+  };
+
   if (loading) return <div className="text-center p-4">Loading...</div>;
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
 
@@ -221,7 +283,7 @@ const Documents = () => {
               <FiArrowLeft className="mr-2" /> Back to Dashboard
             </Link>
             <button
-              onClick={logout}
+              onClick={handleLogout}
               className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center mr-2"
             >
               <FiLogOut className="mr-2" /> Logout
@@ -359,13 +421,20 @@ const Documents = () => {
                 <label className="block text-gray-700 text-sm font-bold mb-2">
                   Unit Number
                 </label>
-                <input
-                  type="text"
+                <select
                   className="w-full px-3 py-2 border rounded-md"
                   value={newDocument.unitNumber}
                   onChange={(e) => setNewDocument({ ...newDocument, unitNumber: e.target.value })}
                   required
-                />
+                >
+                  <option value="">Select a unit</option>
+                  <option value="all">All Units</option>
+                  {units.map((unit) => (
+                    <option key={unit.unitNumber} value={unit.unitNumber}>
+                      Unit {unit.unitNumber}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="mb-4">
                 <label className="block text-gray-700 text-sm font-bold mb-2">

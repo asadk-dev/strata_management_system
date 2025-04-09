@@ -39,7 +39,7 @@
     {
       "unitNumber": "105",
       "floor": 1,
-      "owner": null,
+      "owner": "sample",
       "bedrooms": 3,
       "bathrooms": 2,
       "carSpaces": 2,

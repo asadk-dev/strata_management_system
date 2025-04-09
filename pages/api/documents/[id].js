@@ -43,7 +43,9 @@ export default async function handler(req, res) {
   }
 
   // Check if user has access to this document
-  if (user.role !== 'admin' && documents[documentIndex].unitNumber !== user.unitNumber) {
+  // Admin, secretary, and treasurer can access any document
+  // Regular users can only access documents for their unit
+  if (user.role === 'user' && documents[documentIndex].unitNumber !== user.unitNumber) {
     return res.status(403).json({ error: 'Access denied' });
   }
 
@@ -53,9 +55,14 @@ export default async function handler(req, res) {
       break;
 
     case 'DELETE':
-      // Only admin can delete documents
-      if (user.role !== 'admin') {
-        return res.status(403).json({ error: 'Only admin can delete documents' });
+      // Check permissions for deletion
+      const document = documents[documentIndex];
+      const canDelete = user.role === 'admin' || 
+        (user.role === 'secretary' && document.type === 'general') ||
+        (user.role === 'treasurer' && document.type === 'financial');
+
+      if (!canDelete) {
+        return res.status(403).json({ error: 'You do not have permission to delete this type of document' });
       }
 
       try {
@@ -70,7 +77,8 @@ export default async function handler(req, res) {
         writeDocumentsData({ documents });
         res.status(200).json({ message: 'Document deleted successfully' });
       } catch (error) {
-        res.status(500).json({ error: 'Error deleting document' });
+        console.error('Error deleting document:', error);
+        res.status(500).json({ error: 'Error deleting document: ' + error.message });
       }
       break;
 

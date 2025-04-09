@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
+import { getUser } from '../../utils/auth';
 
 const documentsFile = path.join(process.cwd(), 'data', 'documents.json');
+const unitsFile = path.join(process.cwd(), 'data', 'units.json');
 
 // Helper function to read documents data
 const getDocumentsData = () => {
@@ -31,17 +33,20 @@ const writeDocumentsData = (data) => {
   }
 };
 
-// Helper function to get user from request
-const getUser = (req) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) return null;
-
+// Helper function to read units data
+const getUnitsData = () => {
   try {
-    const user = JSON.parse(atob(authHeader.split(' ')[1]));
-    return user;
+    if (!fs.existsSync(unitsFile)) {
+      // Initialize with empty units array if file doesn't exist
+      const initialData = { units: [] };
+      fs.writeFileSync(unitsFile, JSON.stringify(initialData, null, 2));
+      return initialData;
+    }
+    const fileContents = fs.readFileSync(unitsFile, 'utf8');
+    return JSON.parse(fileContents);
   } catch (error) {
-    console.error('Error parsing user from auth header:', error);
-    return null;
+    console.error('Error reading units data:', error);
+    return { units: [] };
   }
 };
 
@@ -57,16 +62,47 @@ export default async function handler(req, res) {
       case 'GET':
         try {
           const { documents } = getDocumentsData();
+          console.log('All documents:', documents);
+          console.log('User requesting documents:', user);
+          
+          // Get user's owned units
+          const { units } = getUnitsData();
+          const userOwnedUnits = units
+            .filter(unit => unit.owner === user.username)
+            .map(unit => unit.unitNumber);
+          
+          console.log(`User ${user.username} owns units:`, userOwnedUnits);
+          
           // Filter documents based on user role and permissions
           const filteredDocuments = documents.filter(doc => {
             if (user.role === 'admin') return true; // Admin can see all documents
-            if (user.role === 'treasurer' && doc.type === 'financial') return true;
-            if (user.role === 'secretary' && doc.type === 'general') return true;
-            if (user.role === 'committee_member' && (doc.type === 'general' || doc.type === 'financial')) return true;
-            if (user.role === 'chairperson' && doc.type === 'general') return true;
-            if (user.role === 'user' && (doc.type === 'general' || doc.type === 'financial') && doc.unitNumber === user.unitNumber) return true;
-            return false;
+            
+            // Check document type permissions
+            const hasTypePermission = 
+              (user.role === 'treasurer' && doc.type === 'financial') ||
+              (user.role === 'secretary' && doc.type === 'general') ||
+              (user.role === 'committee_member' && (doc.type === 'general' || doc.type === 'financial')) ||
+              (user.role === 'chairperson' && doc.type === 'general') ||
+              (user.role === 'user' && (doc.type === 'general' || doc.type === 'financial'));
+            
+            console.log(`Document ${doc.title} (type: ${doc.type}, unit: ${doc.unitNumber}): hasTypePermission = ${hasTypePermission}`);
+            
+            if (!hasTypePermission) return false;
+            
+            // For regular users, check unit number
+            if (user.role === 'user') {
+              // Show documents for "all" units or units owned by the user
+              const docUnit = String(doc.unitNumber);
+              const shouldShow = docUnit === 'all' || userOwnedUnits.includes(docUnit);
+              console.log(`User ${user.username} (owns units: ${userOwnedUnits.join(', ')}): shouldShow = ${shouldShow} for document ${doc.title} (unit: ${docUnit})`);
+              return shouldShow;
+            }
+            
+            // For other roles with type permission, show all documents including "all" units
+            return true;
           });
+          
+          console.log('Filtered documents:', filteredDocuments);
           res.status(200).json(filteredDocuments);
         } catch (error) {
           console.error('Error in GET documents:', error);
@@ -76,14 +112,19 @@ export default async function handler(req, res) {
 
       case 'POST':
         try {
-          // Only admin can upload documents
-          if (user.role !== 'admin') {
-            return res.status(403).json({ error: 'Only admin can upload documents' });
-          }
-
+          // Check if user has permission to upload this type of document
           const { title, type, unitNumber, fileName } = req.body;
           if (!title || !type || !unitNumber || !fileName) {
             return res.status(400).json({ error: 'Missing required fields' });
+          }
+
+          // Check permissions based on role and document type
+          const canUpload = user.role === 'admin' || 
+            (user.role === 'secretary' && type === 'general') ||
+            (user.role === 'treasurer' && type === 'financial');
+
+          if (!canUpload) {
+            return res.status(403).json({ error: 'You do not have permission to upload this type of document' });
           }
 
           const newDocument = {

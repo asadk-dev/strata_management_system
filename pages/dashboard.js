@@ -8,9 +8,84 @@ import { FiFileText, FiTool, FiDollarSign, FiMessageSquare, FiLogOut, FiHome, Fi
 const Dashboard = () => {
   const { user, logout } = useAuth();
 
+  const getActionBoxes = () => {
+    const boxes = [
+      {
+        title: 'Documents',
+        icon: <FiFileText className="text-4xl text-blue-500" />,
+        href: '/documents',
+        roles: ['admin', 'secretary', 'user']
+      },
+      {
+        title: 'Maintenance',
+        icon: <FiTool className="text-4xl text-blue-500" />,
+        href: '/maintenance',
+        roles: ['admin', 'secretary', 'user']
+      },
+      {
+        title: 'Forum',
+        icon: <FiMessageSquare className="text-4xl text-blue-500" />,
+        href: '/forum',
+        roles: ['admin', 'secretary', 'user']
+      },
+      {
+        title: 'Strata Roll',
+        icon: <FiUsers className="text-4xl text-blue-500" />,
+        href: '/strata-roll',
+        roles: ['admin', 'secretary', 'user']
+      }
+    ];
+
+    if (user?.role !== 'secretary') {
+      boxes.push({
+        title: 'Finance',
+        icon: <FiDollarSign className="text-4xl text-blue-500" />,
+        href: '/finance',
+        roles: ['admin', 'user']
+      });
+    }
+
+    if (user?.role === 'user') {
+      boxes.push({
+        title: 'My Units',
+        icon: <FiHome className="text-4xl text-blue-500" />,
+        href: '/my-units',
+        roles: ['user']
+      });
+    }
+
+    if (user?.role === 'admin') {
+      boxes.push(
+        {
+          title: 'User Management',
+          icon: <FiUsers className="text-4xl text-blue-500" />,
+          href: '/admin/users',
+          roles: ['admin']
+        },
+        {
+          title: 'Unit Management',
+          icon: <FiHome className="text-4xl text-blue-500" />,
+          href: '/unit-management',
+          roles: ['admin']
+        }
+      );
+    }
+
+    if (user?.role === 'secretary') {
+      boxes.push({
+        title: 'Unit Management',
+        icon: <FiHome className="text-4xl text-blue-500" />,
+        href: '/unit-management',
+        roles: ['secretary']
+      });
+    }
+
+    return boxes.filter(box => box.roles.includes(user?.role));
+  };
+
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex flex-col bg-gray-50">
+      <div className="min-h-screen bg-gray-50">
         <Head>
           <title>Dashboard - Strata</title>
           <meta name="description" content="Strata Building Management Dashboard" />
@@ -25,118 +100,33 @@ const Dashboard = () => {
               </span>
             )}
           </div>
-          <nav>
-            <ul className="flex space-x-4 items-center">
-              {user?.role === 'admin' && (
-                <li>
-                  <Link href="/admin/users">
-                    <span className="hover:text-blue-200">User Management</span>
-                  </Link>
-                </li>
-              )}
-              <li>
-                <button
-                  onClick={logout}
-                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center"
-                >
-                  <FiLogOut className="mr-2" /> Logout
-                </button>
-              </li>
-            </ul>
-          </nav>
+          <button
+            onClick={logout}
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center"
+          >
+            <FiLogOut className="mr-2" /> Logout
+          </button>
         </header>
 
-        <div className="flex flex-1">
-          <aside className="bg-white shadow-lg w-64 p-6">
-            <div className="mb-6">
-              <h2 className="text-xl font-semibold mb-2">Welcome,</h2>
-              <p className="text-gray-600">{user?.name || 'User'}</p>
-              <p className="text-sm text-gray-500 mt-1">Role: {user?.role || 'user'}</p>
-            </div>
+        <main className="p-8">
+          <div className="mb-6">
+            <h2 className="text-2xl font-semibold text-gray-800">Welcome, {user?.name || 'User'}</h2>
+            <p className="text-gray-600">Role: {user?.role || 'user'}</p>
+          </div>
 
-            <nav>
-              <h2 className="text-lg font-semibold mb-4">Navigation</h2>
-              <ul className="space-y-3">
-                <li>
-                  <Link href="/documents">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiFileText />
-                      <span>Documents</span>
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/maintenance">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiTool />
-                      <span>Maintenance</span>
-                    </span>
-                  </Link>
-                </li>
-                {user?.role !== 'secretary' && (
-                  <li>
-                    <Link href="/finance">
-                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                        <FiDollarSign />
-                        <span>Finance</span>
-                      </span>
-                    </Link>
-                  </li>
-                )}
-                {user?.role === 'user' && (
-                  <li>
-                    <Link href="/my-units">
-                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                        <FiHome />
-                        <span>My Units</span>
-                      </span>
-                    </Link>
-                  </li>
-                )}
-                <li>
-                  <Link href="/forum">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiMessageSquare />
-                      <span>Forum</span>
-                    </span>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/strata-roll">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiUsers />
-                      <span>Strata Roll</span>
-                    </span>
-                  </Link>
-                </li>
-                {user?.role === 'admin' && (
-                  <li>
-                    <Link href="/admin/users">
-                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                        <FiUsers />
-                        <span>User Management</span>
-                      </span>
-                    </Link>
-                  </li>
-                )}
-                {(user?.role === 'admin' || user?.role === 'secretary') && (
-                  <li>
-                    <Link href="/unit-management">
-                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                        <FiHome />
-                        <span>Unit Management</span>
-                      </span>
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </nav>
-          </aside>
-
-          <main className="flex-1 p-6">
-            {/* Main content area is now empty */}
-          </main>
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {getActionBoxes().map((box, index) => (
+              <Link key={index} href={box.href}>
+                <div className="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer">
+                  <div className="flex flex-col items-center text-center">
+                    {box.icon}
+                    <h3 className="mt-4 text-lg font-semibold text-gray-800">{box.title}</h3>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </main>
       </div>
     </ProtectedRoute>
   );

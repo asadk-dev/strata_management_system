@@ -1,5 +1,7 @@
-const fs = require('fs').promises;
-const path = require('path');
+import fs from 'fs/promises';
+import path from 'path';
+
+const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
 
 async function safeReadJSON(filePath) {
   try {
@@ -80,36 +82,51 @@ async function fixAllJSONFiles() {
   }
 }
 
-async function getUserDetails(userId) {
-  const usersPath = path.join(__dirname, '..', 'data', 'users.json');
-  const usersData = await safeReadJSON(usersPath);
-  return usersData.users.find(user => user.id === userId);
+export async function getUserDetails(userId) {
+  try {
+    const usersData = await fs.readFile(USERS_FILE, 'utf8');
+    const users = JSON.parse(usersData);
+    return users.find(user => user.id === userId);
+  } catch (error) {
+    console.error('Error reading user details:', error);
+    throw new Error('Failed to get user details');
+  }
 }
 
-async function updateUserDetails(userId, updates, adminId) {
-  const usersPath = path.join(__dirname, '..', 'data', 'users.json');
-  const usersData = await safeReadJSON(usersPath);
-  
-  // Verify admin permissions
-  const admin = usersData.users.find(user => user.id === adminId && user.role === 'admin');
-  if (!admin) {
-    throw new Error('Unauthorized: Admin access required');
+export async function updateUserDetails(userId, updates, adminId) {
+  try {
+    // Read current users data
+    const usersData = await fs.readFile(USERS_FILE, 'utf8');
+    const users = JSON.parse(usersData);
+    
+    // Find user index
+    const userIndex = users.findIndex(user => user.id === userId);
+    if (userIndex === -1) {
+      throw new Error('User not found');
+    }
+
+    // Verify admin if trying to update role or password
+    if ((updates.role || updates.password) && adminId) {
+      const admin = users.find(user => user.id === adminId);
+      if (!admin || admin.role !== 'admin') {
+        throw new Error('Unauthorized: Only admins can update roles and passwords');
+      }
+    }
+
+    // Update user
+    users[userIndex] = {
+      ...users[userIndex],
+      ...updates
+    };
+
+    // Write back to file
+    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2));
+    
+    return users[userIndex];
+  } catch (error) {
+    console.error('Error updating user details:', error);
+    throw error;
   }
-
-  const userIndex = usersData.users.findIndex(user => user.id === userId);
-  if (userIndex === -1) {
-    throw new Error('User not found');
-  }
-
-  // Update user details including password if provided
-  usersData.users[userIndex] = {
-    ...usersData.users[userIndex],
-    ...updates,
-    updatedAt: new Date().toISOString()
-  };
-
-  await safeWriteJSON(usersPath, usersData);
-  return usersData.users[userIndex];
 }
 
 module.exports = {

@@ -71,7 +71,7 @@
   },
   "userBalances": {
     "user1": {
-      "balance": 1800,
+      "balance": 800,
       "levies": []
     },
     "admin": {

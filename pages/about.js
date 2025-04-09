@@ -1,40 +1,84 @@
 import React from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
+import { FiHome, FiUsers, FiTool, FiDollarSign, FiMessageSquare, FiShield } from 'react-icons/fi';
 
-const About = () => {
+export default function About() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50">
       <Head>
-        <title>About - Building Management</title>
-        <meta name="description" content="About our building management system" />
+        <title>About - Strata Management System</title>
+        <meta name="description" content="Learn about our Strata Management System and its features" />
       </Head>
 
-      <header className="bg-blue-600 text-white p-4">
-        <Link href="/" className="text-2xl font-bold">Start Building Management</Link>
-      </header>
+      <main className="container mx-auto px-4 py-8">
+        <h1 className="text-4xl font-bold text-center mb-8">About Strata Management</h1>
 
-      <main className="container mx-auto p-6">
-        <h1 className="text-3xl font-bold mb-6">About Us</h1>
-        <div className="prose max-w-none">
-          <p className="mb-4">
-            Start Building Management is a comprehensive solution for managing residential strata properties.
-            Our platform simplifies the complex tasks involved in building management, making it easier for
-            owners, residents, and managers to collaborate effectively.
+        <section className="mb-12">
+          <h2 className="text-2xl font-semibold mb-4">What is Strata Management?</h2>
+          <p className="text-gray-700 mb-4">
+            Strata management is the administration of a building or group of buildings where individual units are owned by different people, but common areas are shared. Our system helps manage these properties efficiently and transparently.
           </p>
-          <h2 className="text-2xl font-semibold mt-6 mb-4">Our Features</h2>
-          <ul className="list-disc pl-6 mb-4">
-            <li>Document Management</li>
-            <li>Strata Roll Management</li>
-            <li>Levy Notice Distribution</li>
-            <li>Budget Planning and Tracking</li>
-            <li>Maintenance Request System</li>
-            <li>Community Forum</li>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-semibold mb-6">Key Responsibilities</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiHome className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Property Maintenance</h3>
+              <p className="text-gray-700">Managing repairs, cleaning, and upkeep of common areas and facilities.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiDollarSign className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Financial Management</h3>
+              <p className="text-gray-700">Handling levies, budgets, and financial reporting for the strata scheme.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiUsers className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Community Management</h3>
+              <p className="text-gray-700">Facilitating communication and resolving disputes between owners.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-semibold mb-6">Our Platform Features</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiMessageSquare className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Community Forums</h3>
+              <p className="text-gray-700">Engage with other residents, discuss building matters, and stay informed about community events.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiTool className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Maintenance Requests</h3>
+              <p className="text-gray-700">Submit and track maintenance requests for your unit or common areas.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiDollarSign className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Financial Management</h3>
+              <p className="text-gray-700">View your levies, make payments, and track your financial contributions.</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg shadow-md">
+              <FiShield className="text-4xl text-blue-600 mb-4" />
+              <h3 className="text-xl font-semibold mb-2">Secure Access</h3>
+              <p className="text-gray-700">Role-based access control ensures sensitive information is only available to authorized users.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="text-2xl font-semibold mb-4">Benefits of Our System</h2>
+          <ul className="list-disc list-inside text-gray-700 space-y-2">
+            <li>Transparent communication between owners and management</li>
+            <li>Efficient handling of maintenance requests</li>
+            <li>Easy access to financial records and payments</li>
+            <li>Secure document storage and sharing</li>
+            <li>Real-time updates on building matters</li>
+            <li>Streamlined decision-making processes</li>
           </ul>
-        </div>
+        </section>
       </main>
     </div>
   );
-};
-
-export default About;
+}

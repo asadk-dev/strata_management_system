@@ -26,6 +26,33 @@
       "userId": "user1",
       "unitNumber": "101",
       "createdAt": "2025-04-09T03:45:52.592Z"
+    },
+    {
+      "id": "4836e8b4-4c2c-4892-bcd7-b58c83548e2b",
+      "type": "withdraw",
+      "amount": 500,
+      "description": "Withdrawal from account",
+      "userId": "user1",
+      "unitNumber": "101",
+      "createdAt": "2025-04-09T03:58:15.777Z"
+    },
+    {
+      "id": "423685d5-3221-47c5-a2f6-1447c8f7af1f",
+      "type": "deposit",
+      "amount": 100,
+      "description": "Deposit from account",
+      "userId": "user1",
+      "unitNumber": "101",
+      "createdAt": "2025-04-09T03:59:24.155Z"
+    },
+    {
+      "id": "084acdbb-0fa4-4f6b-bbf0-da20d8235063",
+      "type": "withdraw",
+      "amount": 600,
+      "description": "Withdrawal from account",
+      "userId": "user1",
+      "unitNumber": "101",
+      "createdAt": "2025-04-09T03:59:29.761Z"
     }
   ]
 }

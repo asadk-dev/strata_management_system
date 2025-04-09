@@ -2,11 +2,7 @@
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/dashboard": "pages/dashboard.js",
-  "/finance": "pages/finance.js",
-  "/api/finance": "pages/api/finance.js",
-  "/maintenance": "pages/maintenance.js",
-  "/api/levies": "pages/api/levies.js",
-  "/api/admin-levies": "pages/api/admin-levies.js",
-  "/api/transactions": "pages/api/transactions.js"
+  "/": "pages/index.js",
+  "/about": "pages/about.js",
+  "/contact": "pages/contact.js"
 }

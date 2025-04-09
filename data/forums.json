@@ -7,7 +7,7 @@
       "category": "Improvements",
       "authorId": "admin",
       "createdAt": "2025-04-05T01:11:25.653Z",
-      "updatedAt": "2025-04-05T01:13:05.347Z",
+      "updatedAt": "2025-04-09T04:02:53.128Z",
       "comments": [
         {
           "id": "b73793ca-64a6-4825-bc9e-40be79d14dcc",
@@ -20,6 +20,12 @@
           "content": "That's great to hear!",
           "authorId": "user1",
           "createdAt": "2025-04-05T01:13:05.347Z"
+        },
+        {
+          "id": "f2722080-54ee-49e1-8cdb-b373d4a6399e",
+          "content": "Checking user roles",
+          "authorId": "secretary_test",
+          "createdAt": "2025-04-09T04:02:53.127Z"
         }
       ]
     }

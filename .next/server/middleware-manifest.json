@@ -22,6 +22,26 @@
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
       }
     },
+    "/api/edge/meeting-countdown": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/pages/api/edge/meeting-countdown.js"
+      ],
+      "name": "pages/api/edge/meeting-countdown",
+      "page": "/api/edge/meeting-countdown",
+      "matchers": [
+        {
+          "regexp": "^/api/edge/meeting\\-countdown$",
+          "originalSource": "/api/edge/meeting-countdown"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
+      }
+    },
     "/api/edge/date": {
       "files": [
         "server/edge-runtime-webpack.js",
@@ -53,26 +73,6 @@
         {
           "regexp": "^/api/edge/time$",
           "originalSource": "/api/edge/time"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
-      }
-    },
-    "/api/edge/meeting-countdown": {
-      "files": [
-        "server/edge-runtime-webpack.js",
-        "server/pages/api/edge/meeting-countdown.js"
-      ],
-      "name": "pages/api/edge/meeting-countdown",
-      "page": "/api/edge/meeting-countdown",
-      "matchers": [
-        {
-          "regexp": "^/api/edge/meeting\\-countdown$",
-          "originalSource": "/api/edge/meeting-countdown"
         }
       ],
       "wasm": [],

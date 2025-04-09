@@ -1,58 +1,68 @@
 import fs from 'fs';
 import path from 'path';
+import { v4 as uuidv4 } from 'uuid';
 
-const CONTACT_FILE = path.join(process.cwd(), 'data', 'contact.json');
+const dataFilePath = path.join(process.cwd(), 'data', 'contact.json');
 
-// Helper function to read contact data
-function getContactData() {
-  if (!fs.existsSync(CONTACT_FILE)) {
-    return { messages: [] };
-  }
-  const fileContent = fs.readFileSync(CONTACT_FILE, 'utf8');
-  return JSON.parse(fileContent);
+// Ensure data directory exists
+if (!fs.existsSync(path.join(process.cwd(), 'data'))) {
+  fs.mkdirSync(path.join(process.cwd(), 'data'));
 }
 
-// Helper function to write contact data
-function writeContactData(data) {
-  fs.writeFileSync(CONTACT_FILE, JSON.stringify(data, null, 2));
+// Ensure contact.json exists
+if (!fs.existsSync(dataFilePath)) {
+  fs.writeFileSync(dataFilePath, JSON.stringify({ messages: [] }));
 }
+
+const readContactData = () => {
+  const fileContents = fs.readFileSync(dataFilePath, 'utf8');
+  return JSON.parse(fileContents);
+};
+
+const writeContactData = (data) => {
+  fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2));
+};
 
 export default async function handler(req, res) {
-  if (req.method === 'GET') {
-    try {
-      const data = getContactData();
-      res.status(200).json(data);
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to fetch contact messages' });
-    }
-  } else if (req.method === 'POST') {
-    try {
-      const { name, email, subject, message } = req.body;
-      
-      if (!name || !email || !subject || !message) {
-        return res.status(400).json({ error: 'All fields are required' });
+  switch (req.method) {
+    case 'POST':
+      try {
+        const { name, email, subject, message } = req.body;
+
+        // Validate input
+        if (!name || !email || !subject || !message) {
+          return res.status(400).json({ error: 'Missing required fields' });
+        }
+
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+          return res.status(400).json({ error: 'Invalid email format' });
+        }
+
+        const data = readContactData();
+        const newMessage = {
+          id: uuidv4(),
+          name,
+          email,
+          subject,
+          message,
+          date: new Date().toISOString(),
+          status: 'New'
+        };
+
+        data.messages.push(newMessage);
+        writeContactData(data);
+
+        res.status(201).json({ message: 'Contact form submitted successfully' });
+      } catch (error) {
+        console.error('Error saving contact data:', error);
+        res.status(500).json({ error: 'Failed to save contact data' });
       }
+      break;
 
-      const data = getContactData();
-      const newMessage = {
-        id: Date.now().toString(),
-        name,
-        email,
-        subject,
-        message,
-        date: new Date().toISOString(),
-        status: 'new'
-      };
-
-      data.messages.push(newMessage);
-      writeContactData(data);
-
-      res.status(200).json({ message: 'Your message has been received. We will get back to you soon.' });
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to save contact message' });
-    }
-  } else {
-    res.setHeader('Allow', ['GET', 'POST']);
-    res.status(405).end(`Method ${req.method} Not Allowed`);
+    default:
+      res.setHeader('Allow', ['POST']);
+      res.status(405).json({ error: `Method ${req.method} not allowed` });
   }
 } 

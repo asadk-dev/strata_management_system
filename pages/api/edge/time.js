@@ -1,4 +1,3 @@
-// Edge function for current time
 export const config = {
   runtime: 'edge',
 };

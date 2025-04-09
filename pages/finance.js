@@ -74,6 +74,18 @@ const Finance = () => {
       
       const financeData = await financeResponse.json();
       
+      // Ensure userBalances exists and initialize if needed
+      if (!financeData.userBalances) {
+        financeData.userBalances = {};
+      }
+      
+      // Initialize user's balance if it doesn't exist
+      if (!financeData.userBalances[user.username]) {
+        financeData.userBalances[user.username] = {
+          balance: 0
+        };
+      }
+      
       // Set the finance data from the actual JSON
       setFinanceData(financeData);
       
@@ -174,32 +186,60 @@ const Finance = () => {
     try {
       const numAmount = parseFloat(amount);
       if (isNaN(numAmount) || numAmount <= 0) {
-        setError('Please enter a valid amount');
+        alert('Please enter a valid amount');
         return;
       }
 
-      const response = await fetch('/api/finance', {
+      if (type === 'withdraw' && numAmount > (financeData?.userBalances?.[user.username]?.balance || 0)) {
+        alert('Insufficient funds');
+        return;
+      }
+
+      const response = await fetch('/api/transactions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify({ amount: numAmount, type })
+        body: JSON.stringify({ 
+          type,
+          amount: numAmount,
+          description: `${type === 'deposit' ? 'Deposit' : 'Withdrawal'} from account`,
+          unitNumber: user.unitNumber
+        })
       });
 
-      if (!response.ok) throw new Error('Transaction failed');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || `${type} failed`);
+      }
+
       const data = await response.json();
+      setFinanceData(prev => {
+        // Initialize userBalances if it doesn't exist
+        const currentBalances = prev.userBalances || {};
+        const currentUserBalance = currentBalances[user.username] || { balance: 0 };
+        
+        return {
+          ...prev,
+          userBalances: {
+            ...currentBalances,
+            [user.username]: {
+              ...currentUserBalance,
+              balance: type === 'deposit' 
+                ? (currentUserBalance.balance || 0) + numAmount
+                : (currentUserBalance.balance || 0) - numAmount
+            }
+          }
+        };
+      });
       
-      setFinanceData(prev => ({
-        ...prev,
-        balance: data.balance
-      }));
-      
+      alert(`${type === 'deposit' ? 'Deposit' : 'Withdrawal'} successful!`);
       setShowDepositModal(false);
       setAmount('');
-      loadAllData(); // Reload data after transaction
+      loadAllData();
     } catch (err) {
-      setError(err.message);
+      alert(err.message);
     }
   };
 
@@ -622,7 +662,27 @@ const Finance = () => {
     );
   };
   
-
+  const renderUserBalanceSection = () => {
+    // Get the user's balance from financeData
+    const userBalance = financeData?.balance || 0;
+    
+    return (
+      <div className="bg-white p-6 rounded-lg shadow-md">
+        <h2 className="text-xl font-semibold mb-4">Your Balance</h2>
+        <p className="text-3xl font-bold text-blue-600">
+          ${userBalance.toFixed(2)}
+        </p>
+        <div className="mt-4">
+          <button
+            onClick={() => setShowDepositModal(true)}
+            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+          >
+            Deposit/Withdraw
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   // Admin Levy Configuration Section
   const renderAdminLevyConfigSection = () => {
@@ -730,19 +790,8 @@ const Finance = () => {
             </div>
 
             {/* User's Balance - Right Side */}
-            <div className="bg-white p-6 rounded-lg shadow-md">
-              <h2 className="text-xl font-semibold mb-4">Your Balance</h2>
-              <p className="text-3xl font-bold text-blue-600">
-                ${financeData.balance?.toFixed(2) || '0.00'}
-              </p>
-              <div className="mt-4 space-x-2">
-                <button
-                  onClick={() => setShowDepositModal(true)}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-                >
-                  Deposit/Withdraw
-                </button>
-              </div>
+            <div>
+              {renderUserBalanceSection()}
             </div>
           </div>
         </div>
@@ -903,8 +952,8 @@ const Finance = () => {
           </div>
         </div>
 
-        {/* Deposit/Withdraw Modal - Show only if not read-only viewer */}
-        {!isReadOnlyViewer && showDepositModal && (
+        {/* Deposit/Withdraw Modal */}
+        {showDepositModal && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
               <h2 className="text-2xl font-bold mb-4">Deposit/Withdraw Funds</h2>

@@ -101,11 +101,15 @@
       "description": "Maintenance charge for Window Fix",
       "unitNumber": "101",
       "amount": 200,
-      "status": "pending",
+      "status": "paid",
       "chargedBy": "secretary_test",
       "chargedTo": "user1",
       "createdAt": "2025-04-09T03:15:18.445Z",
-      "dueDate": "2025-05-09T03:15:18.445Z"
+      "dueDate": "2025-05-09T03:15:18.445Z",
+      "paymentDetails": {
+        "paidAt": "2025-04-09T03:27:52.447Z",
+        "paidBy": "user1"
+      }
     }
   ]
 }

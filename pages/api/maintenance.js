@@ -96,7 +96,7 @@ export default async function handler(req, res) {
         description: request.description,
         unitNumber: request.unitNumber,
         priority: request.priority,
-        status: request.status,
+        status: request.status || 'pending',
         createdBy: request.createdBy,
         name: request.name,
         createdAt: request.createdAt,
@@ -104,9 +104,8 @@ export default async function handler(req, res) {
         charge: request.charge || null,
         chargeDate: request.chargeDate || null,
         paid: request.paid || false,
-        // Add any additional fields needed by the frontend
         canEdit: user.role === 'admin' || user.role === 'secretary' || request.createdBy === user.username,
-        canDelete: user.role === 'admin' || user.role === 'secretary' || request.createdBy === user.username
+        canDelete: user.role === 'admin' || user.role === 'secretary'
       }));
 
       console.log('Returning formatted requests:', formattedRequests); // Debug log
@@ -190,7 +189,7 @@ export default async function handler(req, res) {
 
       // Check if user has permission to update this request
       const request = requests[requestIndex];
-      if (user.role !== 'admin' && user.role !== 'secretary' && request.createdBy !== user.username) {
+      if (user.role !== 'admin' && user.role !== 'secretary') {
         return res.status(403).json({ error: 'Not authorized to update this request' });
       }
 
@@ -220,7 +219,7 @@ export default async function handler(req, res) {
           amount: charge,
           status: 'pending',
           chargedBy: user.username,
-          chargedTo: unit.owner, // Use the unit owner instead of request creator
+          chargedTo: unit.owner,
           createdAt: new Date().toISOString(),
           dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
         };

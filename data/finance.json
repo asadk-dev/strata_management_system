@@ -1,7 +1,7 @@
 {
   "funds": {
     "capitalWorks": {
-      "balance": 1000,
+      "balance": 1200,
       "transactions": [
         {
           "id": "tx1",
@@ -38,6 +38,15 @@
           "amount": 200,
           "unitNumber": "101",
           "chargedTo": "user1"
+        },
+        {
+          "id": "769f688a-bf02-4002-9e71-3de0cd30ecc9",
+          "description": "Levy payment for Window Fix Charge",
+          "amount": 200,
+          "type": "credit",
+          "date": "2025-04-09T03:27:52.447Z",
+          "unitNumber": "101",
+          "chargedTo": "user1"
         }
       ]
     },
@@ -62,7 +71,7 @@
   },
   "userBalances": {
     "user1": {
-      "balance": 800,
+      "balance": 1800,
       "levies": []
     },
     "admin": {

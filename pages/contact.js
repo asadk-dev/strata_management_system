@@ -53,7 +53,7 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Head>
-        <title>Contact Us - Strata Management System</title>
+        <title>Contact Us - {process.env.NEXT_PUBLIC_BUILDING_NAME}</title>
         <meta name="description" content="Contact our strata management team" />
       </Head>
 

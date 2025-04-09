@@ -1,4 +1,48 @@
-import { getUserDetails, updateUserDetails } from '../../../utils/fileOperations';
+import fs from 'fs/promises';
+import path from 'path';
+
+const USERS_FILE = path.join(process.cwd(), 'data', 'users.json');
+
+async function getUserDetails(userId) {
+  try {
+    const usersData = await fs.readFile(USERS_FILE, 'utf8');
+    const users = JSON.parse(usersData);
+    return users.find(user => user.id === userId);
+  } catch (error) {
+    console.error('Error reading user details:', error);
+    throw new Error('Failed to get user details');
+  }
+}
+
+async function updateUserDetails(userId, updates, adminId) {
+  try {
+    const usersData = await fs.readFile(USERS_FILE, 'utf8');
+    const users = JSON.parse(usersData);
+    
+    const userIndex = users.findIndex(user => user.id === userId);
+    if (userIndex === -1) {
+      throw new Error('User not found');
+    }
+
+    if ((updates.role || updates.password) && adminId) {
+      const admin = users.find(user => user.id === adminId);
+      if (!admin || admin.role !== 'admin') {
+        throw new Error('Unauthorized: Only admins can update roles and passwords');
+      }
+    }
+
+    users[userIndex] = {
+      ...users[userIndex],
+      ...updates
+    };
+
+    await fs.writeFile(USERS_FILE, JSON.stringify(users, null, 2));
+    return users[userIndex];
+  } catch (error) {
+    console.error('Error updating user details:', error);
+    throw error;
+  }
+}
 
 export default async function handler(req, res) {
   const { id } = req.query;

@@ -1,52 +1,89 @@
-const express = require('express');
-const router = express.Router();
-const { getUserDetails, updateUserDetails } = require('../utils/fileOperations');
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { useAuth } from '../context/AuthContext';
 
-// Add to your existing user edit form
-router.get('/edit/:id', async (req, res) => {
-  try {
-    const user = await getUserDetails(req.params.id);
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
+export default function Users() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const { user } = useAuth();
+  const router = useRouter();
 
-    // Only show password if admin
-    const showPassword = req.user.role === 'admin';
-    
-    res.json({
-      ...user,
-      password: showPassword ? user.password : undefined
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-router.patch('/update/:id', async (req, res) => {
-  try {
-    const updates = {
-      name: req.body.name,
-      email: req.body.email,
-      role: req.body.role,
-      unitId: req.body.unitId
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const response = await fetch('/api/users', {
+          headers: {
+            'x-user-id': user?.id
+          }
+        });
+        if (!response.ok) throw new Error('Failed to fetch users');
+        const data = await response.json();
+        setUsers(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    // Only allow password update if admin
-    if (req.user.role === 'admin' && req.body.password) {
-      updates.password = req.body.password;
+    if (user) {
+      fetchUsers();
     }
+  }, [user]);
 
-    const updatedUser = await updateUserDetails(
-      req.params.id,
-      updates,
-      req.user.id // Pass admin ID for verification
-    );
+  const handleUpdateUser = async (userId, updates) => {
+    try {
+      const response = await fetch(`/api/users/${userId}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': user?.id
+        },
+        body: JSON.stringify(updates)
+      });
 
-    res.json(updatedUser);
-  } catch (error) {
-    res.status(error.message.includes('Unauthorized') ? 403 : 500)
-      .json({ error: error.message });
-  }
-});
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to update user');
+      }
 
-module.exports = router;
+      // Refresh users list
+      const updatedResponse = await fetch('/api/users', {
+        headers: {
+          'x-user-id': user?.id
+        }
+      });
+      const updatedData = await updatedResponse.json();
+      setUsers(updatedData);
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
+  if (!user || user.role !== 'admin') return <div>Access Denied</div>;
+
+  return (
+    <div className="container mx-auto p-4">
+      <h1 className="text-2xl font-bold mb-4">User Management</h1>
+      <div className="grid gap-4">
+        {users.map((user) => (
+          <div key={user.id} className="border p-4 rounded-lg">
+            <h2 className="text-xl font-semibold">{user.name}</h2>
+            <p>Email: {user.email}</p>
+            <p>Role: {user.role}</p>
+            <p>Unit ID: {user.unitId}</p>
+            <button
+              onClick={() => router.push(`/users/${user.id}/edit`)}
+              className="bg-blue-500 text-white px-4 py-2 rounded mt-2"
+            >
+              Edit User
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

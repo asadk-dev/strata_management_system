@@ -8,6 +8,15 @@
       "message": "This is a test to see how this feature works.",
       "date": "2025-04-09T04:42:00.805Z",
       "status": "new"
+    },
+    {
+      "id": "3c00e66f-12ce-435a-a5cd-5bba3aef8a5c",
+      "name": "Test",
+      "email": "test@gmail.com",
+      "subject": "Test",
+      "message": "Just wanted to test",
+      "date": "2025-04-09T20:35:33.414Z",
+      "status": "New"
     }
   ]
 }

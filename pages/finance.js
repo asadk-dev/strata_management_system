@@ -30,6 +30,7 @@ const Finance = () => {
   // Permission flags
   const canManageFinance = user?.role === 'admin' || user?.role === 'treasurer';
   const isReadOnlyViewer = user?.role === 'committee_member' || user?.role === 'user' || user?.role === 'secretary' || user?.role === 'chairperson';
+  const canViewMaintenanceLevies = user?.role !== 'committee_member';
 
   useEffect(() => {
     if (!user) {
@@ -417,42 +418,44 @@ const Finance = () => {
     return (
       <div className="space-y-6">
         {/* Maintenance Levies */}
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h2 className="text-xl font-semibold mb-4">Maintenance Levies</h2>
-          <div className="space-y-4">
-            {maintenanceLevies.length > 0 ? (
-              maintenanceLevies.map(levy => (
-                <div key={levy.id} className="border-b pb-4">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold">
-                        Unit {levy.unitNumber} | Charged to: {levy.chargedTo}
-                      </h3>
-                      <p className="text-sm text-gray-600">{levy.description}</p>
-                      <p className="text-sm text-gray-500">
-                        Created: {new Date(levy.createdAt).toLocaleDateString()}
-                        {' | '}
-                        Due: {new Date(levy.dueDate).toLocaleDateString()}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Charged By: {levy.chargedBy}
-                        {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
-                        ${levy.amount.toFixed(2)}
-                      </p>
-                      <p className="text-sm text-gray-500">Status: {levy.status}</p>
+        {canViewMaintenanceLevies && (
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4">Maintenance Levies</h2>
+            <div className="space-y-4">
+              {maintenanceLevies.length > 0 ? (
+                maintenanceLevies.map(levy => (
+                  <div key={levy.id} className="border-b pb-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h3 className="font-semibold">
+                          Unit {levy.unitNumber} | Charged to: {levy.chargedTo}
+                        </h3>
+                        <p className="text-sm text-gray-600">{levy.description}</p>
+                        <p className="text-sm text-gray-500">
+                          Created: {new Date(levy.createdAt).toLocaleDateString()}
+                          {' | '}
+                          Due: {new Date(levy.dueDate).toLocaleDateString()}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          Charged By: {levy.chargedBy}
+                          {levy.maintenanceId && ` | Maintenance ID: ${levy.maintenanceId}`}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className={`font-semibold ${levy.status === 'paid' ? 'text-green-600' : 'text-red-600'}`}>
+                          ${levy.amount.toFixed(2)}
+                        </p>
+                        <p className="text-sm text-gray-500">Status: {levy.status}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-gray-500 text-center">No maintenance levies found</p>
-            )}
+                ))
+              ) : (
+                <p className="text-gray-500 text-center">No maintenance levies found</p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   };

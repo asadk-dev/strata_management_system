@@ -115,6 +115,18 @@
       "charge": 300,
       "paid": false,
       "chargeDate": "2025-04-07T23:23:38.441Z"
+    },
+    {
+      "id": "336fb21d-fd3c-4a6b-b7f3-a85b593d5b5e",
+      "title": "Window Fix",
+      "description": "Test",
+      "unitNumber": "",
+      "priority": "medium",
+      "status": "open",
+      "createdBy": "secretary_test",
+      "name": "Susan Secretary",
+      "createdAt": "2025-04-09T02:02:40.741Z",
+      "updatedAt": "2025-04-09T02:02:40.741Z"
     }
   ]
 }

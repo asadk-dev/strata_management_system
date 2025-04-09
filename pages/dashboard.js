@@ -128,14 +128,16 @@ const Dashboard = () => {
                     </Link>
                   </li>
                 )}
-                <li>
-                  <Link href="/finance">
-                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                      <FiDollarSign />
-                      <span>Finance</span>
-                    </span>
-                  </Link>
-                </li>
+                {user?.role !== 'secretary' && (
+                  <li>
+                    <Link href="/finance">
+                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+                        <FiDollarSign />
+                        <span>Finance</span>
+                      </span>
+                    </Link>
+                  </li>
+                )}
                 {user?.role === 'user' && (
                   <li>
                     <Link href="/my-units">

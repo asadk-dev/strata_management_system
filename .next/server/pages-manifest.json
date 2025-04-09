@@ -4,18 +4,5 @@
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
   "/": "pages/index.js",
-  "/api/units": "pages/api/units.js",
-  "/unit-management": "pages/unit-management.js",
-  "/api/dashboard": "pages/api/dashboard.js",
-  "/api/users": "pages/api/users.js",
-  "/api/auth": "pages/api/auth.js",
-  "/admin/users": "pages/admin/users.js",
-  "/strata-roll": "pages/strata-roll.js",
-  "/api/strata-roll": "pages/api/strata-roll.js",
-  "/documents": "pages/documents.js",
-  "/api/documents": "pages/api/documents.js",
-  "/finance": "pages/finance.js",
-  "/api/finance": "pages/api/finance.js",
-  "/api/levies": "pages/api/levies.js",
-  "/api/admin-levies": "pages/api/admin-levies.js"
+  "/maintenance": "pages/maintenance.js"
 }

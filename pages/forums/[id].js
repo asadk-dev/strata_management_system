@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../context/AuthContext';
 import Link from 'next/link';
+import { FiArrowLeft, FiLogOut } from 'react-icons/fi';
 
 export default function ForumPost() {
   const router = useRouter();
   const { id } = router.query;
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [forum, setForum] = useState(null);
   const [newComment, setNewComment] = useState('');
   const [loading, setLoading] = useState(true);
@@ -87,8 +88,20 @@ export default function ForumPost() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-blue-600 text-white p-4">
-        <Link href="/forum" className="text-2xl font-bold">Forum</Link>
+      <header className="bg-blue-600 text-white">
+        <div className="w-full px-2">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/forum" className="flex items-center text-white hover:text-gray-200 ml-2">
+              <FiArrowLeft className="mr-2" /> Back to Forums
+            </Link>
+            <button
+              onClick={logout}
+              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded flex items-center mr-2"
+            >
+              <FiLogOut className="mr-2" /> Logout
+            </button>
+          </div>
+        </div>
       </header>
 
       <main className="container mx-auto p-6">

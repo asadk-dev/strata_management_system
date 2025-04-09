@@ -117,16 +117,18 @@
       "chargeDate": "2025-04-07T23:23:38.441Z"
     },
     {
-      "id": "336fb21d-fd3c-4a6b-b7f3-a85b593d5b5e",
+      "id": "60fb1b39-e541-48ac-9e75-eabea2bcbcf1",
       "title": "Window Fix",
       "description": "Test",
-      "unitNumber": "",
-      "priority": "medium",
-      "status": "open",
+      "unitNumber": "101",
+      "priority": "high",
+      "status": "completed",
       "createdBy": "secretary_test",
       "name": "Susan Secretary",
-      "createdAt": "2025-04-09T02:02:40.741Z",
-      "updatedAt": "2025-04-09T02:02:40.741Z"
+      "createdAt": "2025-04-09T02:20:52.951Z",
+      "updatedAt": "2025-04-09T03:15:18.445Z",
+      "charge": 200,
+      "paid": false
     }
   ]
 }

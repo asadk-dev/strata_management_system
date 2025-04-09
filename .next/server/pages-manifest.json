@@ -4,5 +4,11 @@
   "/_document": "pages/_document.js",
   "/dashboard": "pages/dashboard.js",
   "/": "pages/index.js",
-  "/maintenance": "pages/maintenance.js"
+  "/api/units": "pages/api/units.js",
+  "/my-units": "pages/my-units.js",
+  "/api/dashboard": "pages/api/dashboard.js",
+  "/api/finance": "pages/api/finance.js",
+  "/finance": "pages/finance.js",
+  "/api/levies": "pages/api/levies.js",
+  "/api/admin-levies": "pages/api/admin-levies.js"
 }

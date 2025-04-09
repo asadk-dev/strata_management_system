@@ -10,8 +10,10 @@ export default function ProtectedRoute({ children, allowedRoles }) {
     if (loading) return; // Don't do anything while loading
 
     if (!user) {
-      // If not logged in, redirect to login page
-      router.push('/');
+      // If not logged in and not already on the home page, redirect to home
+      if (router.pathname !== '/') {
+        router.push('/');
+      }
       return;
     }
 

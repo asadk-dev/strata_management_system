@@ -93,6 +93,19 @@
       "chargedTo": "user1",
       "createdAt": "2025-04-07T23:23:38.441Z",
       "dueDate": "2025-05-07T23:23:38.441Z"
+    },
+    {
+      "id": "levy_8cd22b03",
+      "maintenanceId": "60fb1b39-e541-48ac-9e75-eabea2bcbcf1",
+      "title": "Window Fix Charge",
+      "description": "Maintenance charge for Window Fix",
+      "unitNumber": "101",
+      "amount": 200,
+      "status": "pending",
+      "chargedBy": "secretary_test",
+      "chargedTo": "user1",
+      "createdAt": "2025-04-09T03:15:18.445Z",
+      "dueDate": "2025-05-09T03:15:18.445Z"
     }
   ]
 }

@@ -113,21 +113,19 @@ const Dashboard = () => {
                     </span>
                   </Link>
                 </li>
-                {(user?.role === 'admin' || user?.role === 'secretary') && (
-                  <li>
-                    <Link href="/maintenance">
-                      <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
-                        <FiTool />
-                        <span>Maintenance</span>
-                        {stats.pendingMaintenance > 0 && (
-                          <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                            {stats.pendingMaintenance}
-                          </span>
-                        )}
-                      </span>
-                    </Link>
-                  </li>
-                )}
+                <li>
+                  <Link href="/maintenance">
+                    <span className="flex items-center space-x-2 text-gray-700 hover:text-blue-600">
+                      <FiTool />
+                      <span>Maintenance</span>
+                      {stats.pendingMaintenance > 0 && (
+                        <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                          {stats.pendingMaintenance}
+                        </span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
                 {user?.role !== 'secretary' && (
                   <li>
                     <Link href="/finance">

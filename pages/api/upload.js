@@ -27,7 +27,7 @@ export default async function handler(req, res) {
   }
 
   const user = getUser(req);
-  if (!user || user.role !== 'admin') {
+  if (!user || (user.role !== 'admin' && user.role !== 'secretary' && user.role !== 'treasurer')) {
     return res.status(401).json({ error: 'Not authorized' });
   }
 
@@ -35,10 +35,10 @@ export default async function handler(req, res) {
     // Ensure upload directories exist
     const baseDir = path.join(process.cwd(), 'public/documents');
     const tempDir = path.join(baseDir, 'temp');
-    const insuranceDir = path.join(baseDir, 'insurance');
+    const generalDir = path.join(baseDir, 'general');
     const financialDir = path.join(baseDir, 'financial');
 
-    [baseDir, tempDir, insuranceDir, financialDir].forEach(dir => {
+    [baseDir, tempDir, generalDir, financialDir].forEach(dir => {
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
@@ -69,8 +69,13 @@ export default async function handler(req, res) {
     }
 
     // Get the document type from fields (in v3.5.2, fields values are arrays)
-    const type = fields.type?.[0] || 'insurance';
+    const type = fields.type?.[0] || 'general';
+    
+    // Ensure the target directory exists
     const targetDir = path.join(baseDir, type);
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
+    }
     
     // Get the filename and set up target path
     const fileName = path.basename(file.filepath);

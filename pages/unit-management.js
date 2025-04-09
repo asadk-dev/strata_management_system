@@ -129,7 +129,7 @@ const UnitManagement = () => {
       setError(null);
       
       const response = await fetch('/api/units', {
-        method: 'POST',
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeader()

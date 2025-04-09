@@ -28,6 +28,23 @@
           "createdAt": "2025-04-09T04:02:53.127Z"
         }
       ]
+    },
+    {
+      "id": "8949f81f-d3d7-4f27-b6da-76be2c0bac92",
+      "title": "Secretary Post",
+      "content": "Hi everyone, this is just a test post",
+      "category": "General",
+      "authorId": "secretary_test",
+      "createdAt": "2025-04-09T09:28:45.718Z",
+      "updatedAt": "2025-04-09T09:29:02.007Z",
+      "comments": [
+        {
+          "id": "29d49fa7-7d36-469a-986c-17433b281246",
+          "content": "Hello!",
+          "authorId": "user1",
+          "createdAt": "2025-04-09T09:29:02.007Z"
+        }
+      ]
     }
   ]
 }

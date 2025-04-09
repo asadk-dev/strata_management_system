@@ -30,7 +30,7 @@ const Finance = () => {
   // Permission flags
   const canManageFinance = user?.role === 'admin' || user?.role === 'treasurer';
   const isReadOnlyViewer = user?.role === 'committee_member' || user?.role === 'user' || user?.role === 'secretary' || user?.role === 'chairperson';
-  const canViewMaintenanceLevies = user?.role !== 'committee_member';
+  const canViewMaintenanceLevies = user?.role !== 'committee_member' && user?.role !== 'chairperson' && user?.role !== 'treasurer';
 
   useEffect(() => {
     if (!user) {

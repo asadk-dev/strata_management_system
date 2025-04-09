@@ -1,0 +1,14 @@
+{
+  "env": {
+    "BUILDING_NAME": "Strata Towers",
+    "BUILDING_ADDRESS": "123 Strata Street, Sydney NSW 2000",
+    "TOTAL_UNITS": "37",
+    "BUILDING_SIZE": "5000",
+    "BUILDING_YEAR": "2015",
+    "BUILDING_FLOORS": "10",
+    "BUILDING_FEATURES": "Swimming Pool, Gym, Rooftop Garden, Underground Parking",
+    "MANAGEMENT_COMPANY": "Strata Management Solutions",
+    "MANAGEMENT_EMAIL": "management@stratatowers.com",
+    "MANAGEMENT_PHONE": "(02) 1234 5678"
+  }
+} 

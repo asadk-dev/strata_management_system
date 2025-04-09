@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Head from 'next/head';
 import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
+import Link from 'next/link';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -55,6 +56,12 @@ export default function Contact() {
         <title>Contact Us - Strata Management System</title>
         <meta name="description" content="Contact our strata management team" />
       </Head>
+
+      <header className="bg-blue-600 text-white p-4">
+        <div className="container mx-auto">
+          <Link href="/" className="text-2xl font-bold hover:text-gray-200">Strata Management</Link>
+        </div>
+      </header>
 
       <main className="container mx-auto px-4 py-8">
         <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>

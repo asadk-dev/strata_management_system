@@ -44,27 +44,84 @@ const writeContactData = (data) => {
   }
 };
 
+// Helper function to validate contact form data
+const validateContactData = (data) => {
+  const { name, email, subject, message } = data;
+  
+  // Validate input
+  if (!name || !email || !subject || !message) {
+    return { valid: false, error: 'Missing required fields' };
+  }
+
+  // Validate email format
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    return { valid: false, error: 'Invalid email format' };
+  }
+  
+  return { valid: true };
+};
+
 export default async function handler(req, res) {
   console.log('Received request:', req.method);
   
   switch (req.method) {
+    case 'GET':
+      try {
+        console.log('Processing GET request');
+        const { name, email, subject, message } = req.query;
+        
+        // Check if this is a form submission or a request to view messages
+        if (name && email && subject && message) {
+          console.log('GET request with form data:', { name, email, subject, message });
+          
+          // Validate the data
+          const validation = validateContactData({ name, email, subject, message });
+          if (!validation.valid) {
+            console.log('Validation failed:', validation.error);
+            return res.status(400).json({ error: validation.error });
+          }
+          
+          // Process the form submission
+          const data = readContactData();
+          const newMessage = {
+            id: uuidv4(),
+            name,
+            email,
+            subject,
+            message,
+            date: new Date().toISOString(),
+            status: 'New'
+          };
+
+          console.log('Adding new message:', newMessage);
+          data.messages.push(newMessage);
+          writeContactData(data);
+
+          console.log('Successfully processed contact form via GET');
+          res.status(201).json({ message: 'Contact form submitted successfully' });
+        } else {
+          // This is a request to view messages (admin functionality)
+          // For now, we'll just return a success message
+          res.status(200).json({ message: 'GET request received' });
+        }
+      } catch (error) {
+        console.error('Error in GET handler:', error);
+        res.status(500).json({ error: 'Failed to process request', details: error.message });
+      }
+      break;
+      
     case 'POST':
       try {
         console.log('Processing POST request');
         const { name, email, subject, message } = req.body;
         console.log('Received data:', { name, email, subject, message });
 
-        // Validate input
-        if (!name || !email || !subject || !message) {
-          console.log('Missing required fields');
-          return res.status(400).json({ error: 'Missing required fields' });
-        }
-
-        // Validate email format
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-          console.log('Invalid email format');
-          return res.status(400).json({ error: 'Invalid email format' });
+        // Validate the data
+        const validation = validateContactData({ name, email, subject, message });
+        if (!validation.valid) {
+          console.log('Validation failed:', validation.error);
+          return res.status(400).json({ error: validation.error });
         }
 
         const data = readContactData();
@@ -82,7 +139,7 @@ export default async function handler(req, res) {
         data.messages.push(newMessage);
         writeContactData(data);
 
-        console.log('Successfully processed contact form');
+        console.log('Successfully processed contact form via POST');
         res.status(201).json({ message: 'Contact form submitted successfully' });
       } catch (error) {
         console.error('Error in POST handler:', error);
@@ -92,7 +149,7 @@ export default async function handler(req, res) {
 
     default:
       console.log('Method not allowed:', req.method);
-      res.setHeader('Allow', ['POST']);
+      res.setHeader('Allow', ['GET', 'POST']);
       res.status(405).json({ error: `Method ${req.method} not allowed` });
   }
 } 

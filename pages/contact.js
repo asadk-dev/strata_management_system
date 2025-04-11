@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Head from 'next/head';
-import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
+import { FiMail, FiPhone, FiMapPin, FiRefreshCw } from 'react-icons/fi';
 import Link from 'next/link';
 
 export default function Contact() {
@@ -10,49 +10,66 @@ export default function Contact() {
     subject: '',
     message: ''
   });
-  const [status, setStatus] = useState('');
+  const [method, setMethod] = useState('POST');
+  const [isLoading, setIsLoading] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus('submitting');
+    setIsLoading(true);
+    setSubmitStatus('');
     setErrorMessage('');
 
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+      let response;
+      if (method === 'POST') {
+        response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(formData),
+        });
+      } else {
+        const queryParams = new URLSearchParams(formData).toString();
+        response = await fetch(`/api/contact?${queryParams}`);
+      }
 
       const data = await response.json();
 
-      if (response.ok) {
-        setStatus('success');
-        setFormData({
-          name: '',
-          email: '',
-          subject: '',
-          message: ''
-        });
-      } else {
-        setStatus('error');
-        setErrorMessage(data.error || data.details || 'An error occurred while sending your message.');
+      if (!response.ok) {
+        setErrorMessage(data.error || 'Failed to submit form');
+        setSubmitStatus('error');
+        return;
       }
+
+      setSubmitStatus('success');
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        message: ''
+      });
     } catch (error) {
-      setStatus('error');
-      setErrorMessage('Network error. Please check your connection and try again.');
-      console.error('Contact form error:', error);
+      console.error('Error submitting form:', error);
+      setErrorMessage('Network error. Please try again later.');
+      setSubmitStatus('error');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  const toggleMethod = () => {
+    setMethod(prev => prev === 'POST' ? 'GET' : 'POST');
   };
 
   return (
@@ -70,7 +87,7 @@ export default function Contact() {
 
       <main className="container mx-auto px-4 py-8">
         <h1 className="text-4xl font-bold text-center mb-8">Contact Us</h1>
-
+        
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-white p-6 rounded-lg shadow-md">
             <h2 className="text-2xl font-semibold mb-6">Get in Touch</h2>
@@ -100,7 +117,17 @@ export default function Contact() {
           </div>
 
           <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-2xl font-semibold mb-6">Send us a Message</h2>
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-semibold">Send us a Message</h2>
+              <button
+                onClick={toggleMethod}
+                className="flex items-center text-blue-600 hover:text-blue-800"
+                title={`Switch to ${method === 'POST' ? 'GET' : 'POST'} method`}
+              >
+                <FiRefreshCw className="mr-1" />
+                <span className="text-sm font-medium">{method} Method</span>
+              </button>
+            </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
@@ -152,19 +179,19 @@ export default function Contact() {
               </div>
               <button
                 type="submit"
-                disabled={status === 'submitting'}
+                disabled={isLoading}
                 className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
               >
-                {status === 'submitting' ? 'Sending...' : 'Send Message'}
+                {isLoading ? 'Sending...' : 'Send Message'}
               </button>
-              {status === 'success' && (
+              {submitStatus === 'success' && (
                 <div className="text-green-600 text-center">
                   Your message has been received. We will get back to you soon.
                 </div>
               )}
-              {status === 'error' && (
+              {submitStatus === 'error' && (
                 <div className="text-red-600 text-center">
-                  {errorMessage}
+                  {errorMessage || 'Failed to send message. Please try again.'}
                 </div>
               )}
             </form>

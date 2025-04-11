@@ -11,10 +11,12 @@ export default function Contact() {
     message: ''
   });
   const [status, setStatus] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus('submitting');
+    setErrorMessage('');
 
     try {
       const response = await fetch('/api/contact', {
@@ -37,9 +39,12 @@ export default function Contact() {
         });
       } else {
         setStatus('error');
+        setErrorMessage(data.error || data.details || 'An error occurred while sending your message.');
       }
     } catch (error) {
       setStatus('error');
+      setErrorMessage('Network error. Please check your connection and try again.');
+      console.error('Contact form error:', error);
     }
   };
 
@@ -159,7 +164,7 @@ export default function Contact() {
               )}
               {status === 'error' && (
                 <div className="text-red-600 text-center">
-                  There was an error sending your message. Please try again.
+                  {errorMessage}
                 </div>
               )}
             </form>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
@@ -8,8 +8,15 @@ import Image from 'next/image';
 const Home = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const router = useRouter();
+
+  // Check if user is already logged in
+  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,7 +35,26 @@ const Home = () => {
       
       if (data.success) {
         login(data.user);
-        router.push('/dashboard');
+        
+        // Use the redirect API to ensure proper redirection
+        try {
+          const redirectResponse = await fetch('/api/auth/redirect', {
+            method: 'GET',
+            headers: {
+              'x-user-data': JSON.stringify(data.user)
+            }
+          });
+          
+          // The redirect API will handle the redirection
+          if (redirectResponse.redirected) {
+            window.location.href = redirectResponse.url;
+            return;
+          }
+        } catch (redirectError) {
+          console.error('Redirect error:', redirectError);
+          // Fallback to client-side redirect if the API redirect fails
+          router.push('/dashboard');
+        }
       } else {
         setError(data.message || 'Invalid credentials');
       }
@@ -98,31 +124,31 @@ const Home = () => {
               <form className="space-y-4" onSubmit={handleSubmit}>
                 <div>
                   <label htmlFor="username" className="block text-sm font-medium text-gray-700">Username:</label>
-                  <input 
-                    type="text" 
-                    id="username" 
-                    name="username" 
+                  <input
+                    type="text"
+                    id="username"
+                    name="username"
                     value={credentials.username}
                     onChange={handleChange}
-                    required 
-                    className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
                 <div>
                   <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password:</label>
-                  <input 
-                    type="password" 
-                    id="password" 
-                    name="password" 
+                  <input
+                    type="password"
+                    id="password"
+                    name="password"
                     value={credentials.password}
                     onChange={handleChange}
-                    required 
-                    className="mt-1 block w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" 
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
-                <button 
-                  type="submit" 
-                  className="w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700 transition-colors"
+                <button
+                  type="submit"
+                  className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                   Login
                 </button>

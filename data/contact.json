@@ -35,6 +35,15 @@
       "message": "Test",
       "date": "2025-04-11T00:31:45.735Z",
       "status": "New"
+    },
+    {
+      "id": "2aa7c4c2-ca24-4e69-b649-4cf2a089384c",
+      "name": "Test",
+      "email": "test@email.com",
+      "subject": "Enquiry About Feature",
+      "message": "A new enquiry",
+      "date": "2025-04-12T01:29:39.687Z",
+      "status": "New"
     }
   ]
 }

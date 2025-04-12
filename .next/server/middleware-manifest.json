@@ -2,6 +2,26 @@
   "version": 3,
   "middleware": {},
   "functions": {
+    "/api/edge/greeting": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/pages/api/edge/greeting.js"
+      ],
+      "name": "pages/api/edge/greeting",
+      "page": "/api/edge/greeting",
+      "matchers": [
+        {
+          "regexp": "^/api/edge/greeting$",
+          "originalSource": "/api/edge/greeting"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
+      }
+    },
     "/api/edge/time": {
       "files": [
         "server/edge-runtime-webpack.js",
@@ -42,46 +62,6 @@
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
       }
     },
-    "/api/edge/greeting": {
-      "files": [
-        "server/edge-runtime-webpack.js",
-        "server/pages/api/edge/greeting.js"
-      ],
-      "name": "pages/api/edge/greeting",
-      "page": "/api/edge/greeting",
-      "matchers": [
-        {
-          "regexp": "^/api/edge/greeting$",
-          "originalSource": "/api/edge/greeting"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
-      }
-    },
-    "/api/edge/building-rules": {
-      "files": [
-        "server/edge-runtime-webpack.js",
-        "server/pages/api/edge/building-rules.js"
-      ],
-      "name": "pages/api/edge/building-rules",
-      "page": "/api/edge/building-rules",
-      "matchers": [
-        {
-          "regexp": "^/api/edge/building\\-rules$",
-          "originalSource": "/api/edge/building-rules"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
-      }
-    },
     "/api/edge/meeting-countdown": {
       "files": [
         "server/edge-runtime-webpack.js",
@@ -113,6 +93,26 @@
         {
           "regexp": "^/api/edge/treasurer\\-budget$",
           "originalSource": "/api/edge/treasurer-budget"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
+      }
+    },
+    "/api/edge/building-rules": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/pages/api/edge/building-rules.js"
+      ],
+      "name": "pages/api/edge/building-rules",
+      "page": "/api/edge/building-rules",
+      "matchers": [
+        {
+          "regexp": "^/api/edge/building\\-rules$",
+          "originalSource": "/api/edge/building-rules"
         }
       ],
       "wasm": [],

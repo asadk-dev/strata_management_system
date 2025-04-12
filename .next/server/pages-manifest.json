@@ -1,17 +1,20 @@
 {
+  "/api/edge/greeting": "pages/api/edge/greeting.js",
   "/api/edge/time": "pages/api/edge/time.js",
   "/api/edge/date": "pages/api/edge/date.js",
-  "/api/edge/greeting": "pages/api/edge/greeting.js",
-  "/api/edge/building-rules": "pages/api/edge/building-rules.js",
   "/api/edge/meeting-countdown": "pages/api/edge/meeting-countdown.js",
   "/api/edge/treasurer-budget": "pages/api/edge/treasurer-budget.js",
+  "/api/edge/building-rules": "pages/api/edge/building-rules.js",
   "/_app": "pages/_app.js",
   "/_error": "pages/_error.js",
   "/_document": "pages/_document.js",
-  "/": "pages/index.js",
-  "/contact": "pages/contact.js",
   "/api/auth": "pages/api/auth.js",
-  "/api/contact": "pages/api/contact.js",
+  "/": "pages/index.js",
+  "/api/auth/redirect": "pages/api/auth/redirect.js",
   "/dashboard": "pages/dashboard.js",
-  "/api/auth/redirect": "pages/api/auth/redirect.js"
+  "/documents": "pages/documents.js",
+  "/api/documents": "pages/api/documents.js",
+  "/api/units": "pages/api/units.js",
+  "/api/upload": "pages/api/upload.js",
+  "/api/documents/[id]": "pages/api/documents/[id].js"
 }

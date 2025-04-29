@@ -19,7 +19,7 @@
   },
   "functions": {
     "api/*.php": {
-      "runtime": "vercel-php@0.3.6",
+      "runtime": "vercel-php@0.7.3",
       "excludeFiles": "{.next,node_modules,*.log,public,*.cache,.swc}/**",
       "memory": 1024,
       "maxDuration": 30

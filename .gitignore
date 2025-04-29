@@ -1,1 +1,26 @@
-/node_modules
+# Next.js build output
+/.next/
+/out/
+
+# Dependencies
+/node_modules/
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
+.env*.local
+
+# Vercel
+.vercel/
+
+# Build cache
+/.swc/
+/.turbo/
+
+# OS files
+.DS_Store
+*.pem
+.vercel

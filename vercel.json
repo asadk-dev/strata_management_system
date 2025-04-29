@@ -13,9 +13,6 @@
       "NEXT_PUBLIC_MANAGEMENT_PHONE": "(02) 1234 5678"
     }
   },
-  "engines": {
-    "node": "18.x"
-  },
   "regions": ["syd1"],
   "github": {
     "silent": true
@@ -23,7 +20,9 @@
   "functions": {
     "api/*.php": {
       "runtime": "vercel-php@0.3.6",
-      "excludeFiles": "{.next,node_modules,*.log,public,*.cache,.swc}/**"
+      "excludeFiles": "{.next,node_modules,*.log,public,*.cache,.swc}/**",
+      "memory": 1024,
+      "maxDuration": 30
     }
   },
   "routes": [

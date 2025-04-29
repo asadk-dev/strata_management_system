@@ -191,6 +191,13 @@ const Dashboard = () => {
       });
     }
 
+    boxes.push({
+      title: 'Planned Renovations',
+      icon: <FiTool className="text-4xl text-blue-500" />,
+      href: '/planned-renovations',
+      roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+    });
+
     return boxes.filter(box => box.roles.includes(user?.role));
   };
 

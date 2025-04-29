@@ -144,6 +144,12 @@ const Dashboard = () => {
         icon: <FiUsers className="text-4xl text-blue-500" />,
         href: '/strata-roll',
         roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+      },
+      {
+        title: 'Planned Renovations',
+        icon: <FiTool className="text-4xl text-blue-500" />,
+        href: 'http://localhost/strata-php/planned-renovations.php',
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
       }
     ];
 
@@ -190,13 +196,6 @@ const Dashboard = () => {
         roles: ['secretary']
       });
     }
-
-    boxes.push({
-      title: 'Planned Renovations',
-      icon: <FiTool className="text-4xl text-blue-500" />,
-      href: '/planned-renovations',
-      roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
-    });
 
     return boxes.filter(box => box.roles.includes(user?.role));
   };

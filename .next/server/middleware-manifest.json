@@ -42,26 +42,6 @@
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
       }
     },
-    "/api/edge/time": {
-      "files": [
-        "server/edge-runtime-webpack.js",
-        "server/pages/api/edge/time.js"
-      ],
-      "name": "pages/api/edge/time",
-      "page": "/api/edge/time",
-      "matchers": [
-        {
-          "regexp": "^/api/edge/time$",
-          "originalSource": "/api/edge/time"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
-      }
-    },
     "/api/edge/greeting": {
       "files": [
         "server/edge-runtime-webpack.js",
@@ -82,17 +62,17 @@
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
       }
     },
-    "/api/edge/treasurer-budget": {
+    "/api/edge/time": {
       "files": [
         "server/edge-runtime-webpack.js",
-        "server/pages/api/edge/treasurer-budget.js"
+        "server/pages/api/edge/time.js"
       ],
-      "name": "pages/api/edge/treasurer-budget",
-      "page": "/api/edge/treasurer-budget",
+      "name": "pages/api/edge/time",
+      "page": "/api/edge/time",
       "matchers": [
         {
-          "regexp": "^/api/edge/treasurer\\-budget$",
-          "originalSource": "/api/edge/treasurer-budget"
+          "regexp": "^/api/edge/time$",
+          "originalSource": "/api/edge/time"
         }
       ],
       "wasm": [],
@@ -113,6 +93,26 @@
         {
           "regexp": "^/api/edge/building\\-rules$",
           "originalSource": "/api/edge/building-rules"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "cHWKc+6yUz/HkwQo5QH3sCH8R95Ph2Wq5Xm99LHPl3A="
+      }
+    },
+    "/api/edge/treasurer-budget": {
+      "files": [
+        "server/edge-runtime-webpack.js",
+        "server/pages/api/edge/treasurer-budget.js"
+      ],
+      "name": "pages/api/edge/treasurer-budget",
+      "page": "/api/edge/treasurer-budget",
+      "matchers": [
+        {
+          "regexp": "^/api/edge/treasurer\\-budget$",
+          "originalSource": "/api/edge/treasurer-budget"
         }
       ],
       "wasm": [],

@@ -148,7 +148,7 @@ const Dashboard = () => {
       {
         title: 'Planned Renovations',
         icon: <FiTool className="text-4xl text-blue-500" />,
-        href: 'http://localhost/strata-php/planned-renovations.php',
+        href: '/api/planned-renovations.php',
         roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
       }
     ];

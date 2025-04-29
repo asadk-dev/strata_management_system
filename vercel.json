@@ -26,7 +26,6 @@
     }
   },
   "routes": [
-    { "src": "/test.php", "dest": "/api/planned-renovations.php" },
-    { "src": "/(.*)", "dest": "/api/planned-renovations.php" }
+    { "src": "/planned-renovations.php", "dest": "/api/planned-renovations.php" }
   ]
 }

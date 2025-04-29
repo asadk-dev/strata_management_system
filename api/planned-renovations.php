@@ -1,9 +1,8 @@
-
 <?php
 $renovations = [
-    ["title" => "Lobby Renovation", "date" => "2025-05-15", "details" => "Renovating the lobby area to include new seating and lighting."],
-    ["title" => "Roof Repair", "date" => "2025-06-01", "details" => "Repairing the roof to fix leaks and improve insulation."],
-    ["title" => "Elevator Upgrade", "date" => "2025-07-20", "details" => "Upgrading the elevator system for better efficiency and safety."]
+    ["title" => "Lobby Renovation", "date" => "15-05-2025", "details" => "Renovating the lobby area to include new seating and lighting."],
+    ["title" => "Roof Repair", "date" => "01-06-2025", "details" => "Repairing the roof to fix leaks and improve insulation."],
+    ["title" => "Elevator Upgrade", "date" => "20-07-2025", "details" => "Upgrading the elevator system for better efficiency and safety."]
 ];
 ?>
 <!DOCTYPE html>
@@ -11,24 +10,35 @@ $renovations = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planned Renovations</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 20px; }
-        h1 {; }
-        li { background: #f9f9f9; margin: 10px 0; padding: 10px; border: 1px solid #ddd; }
-        h2 { margin: 0 0 10px; }
-    </style>
+    <title>Planned Renovations - Strata</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
-    <h1>Planned Renovations</h1>
-    <ul>
-        <?php foreach ($renovations as $renovation): ?>
-            <li>
-                <h2><?php echo $renovation['title']; ?></h2>
-                <p><strong>Date:</strong> <?php echo $renovation['date']; ?></p>
-                <p><?php echo $renovation['details']; ?></p>
-            </li>
-        <?php endforeach; ?>
-    </ul>
+<body class="min-h-screen bg-gray-50">
+    <header class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto">
+            <a href="javascript:history.back()" class="text-white hover:text-gray-200">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Planned Renovations</h1>
+        
+        <div class="grid gap-6">
+            <?php foreach ($renovations as $renovation): ?>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-semibold text-gray-800 mb-4"><?php echo $renovation['title']; ?></h2>
+                    <div class="space-y-2">
+                        <p class="text-gray-600">
+                            <span class="font-semibold">Date:</span> <?php echo $renovation['date']; ?>
+                        </p>
+                        <p class="text-gray-600"><?php echo $renovation['details']; ?></p>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </main>
 </body>
 </html>

@@ -1,28 +1,27 @@
-import fs from 'fs';
-import path from 'path';
+import dbConnect from '../../lib/mongoose';
+import User from '../../models/User';
 
-export default function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ message: 'Method not allowed' });
+export default async function handler(req, res) {
+  await dbConnect();
+  const { method, body } = req;
+
+  if (method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { username, password } = req.body;
-  const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
-  
   try {
-    const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
-    const user = usersData.users.find(
-      u => u.username === username && u.password === password
-    );
+    const user = await User.findOne({ 
+      username: body.username,
+      password: body.password // Note: In production, use proper password hashing
+    });
 
-    if (user) {
-      // Don't send password back to client
-      const { password, ...userWithoutPassword } = user;
-      res.status(200).json({ success: true, user: userWithoutPassword });
-    } else {
-      res.status(401).json({ success: false, message: 'Invalid credentials' });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
     }
+
+    const { password, ...userWithoutPassword } = user.toObject();
+    res.status(200).json(userWithoutPassword);
   } catch (error) {
-    res.status(500).json({ success: false, message: 'Server error' });
+    res.status(500).json({ error: 'Authentication failed' });
   }
 }

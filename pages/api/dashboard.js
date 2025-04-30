@@ -1,46 +1,29 @@
-import fs from 'fs';
-import path from 'path';
+import dbConnect from '../../lib/mongoose';
+import Maintenance from '../../models/Maintenance';
+import Document from '../../models/Document';
+import Forum from '../../models/Forum';
 
 export default async function handler(req, res) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ message: 'Method not allowed' });
+  await dbConnect();
+  const { method } = req;
+
+  if (method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const usersFilePath = path.join(process.cwd(), 'data', 'users.json');
-    const usersData = JSON.parse(fs.readFileSync(usersFilePath, 'utf8'));
+    const [maintenance, documents, forums] = await Promise.all([
+      Maintenance.find().sort({ createdAt: -1 }).limit(5),
+      Document.find().sort({ uploadedAt: -1 }).limit(5),
+      Forum.find().sort({ createdAt: -1 }).limit(5)
+    ]);
 
-    // In a real application, these would come from your database
-    const stats = {
-      totalUsers: usersData.users.length,
-      pendingMaintenance: 3,
-      unreadMessages: 5,
-      upcomingPayments: 2,
-      recentActivity: [
-        {
-          type: 'maintenance',
-          title: 'New Maintenance Request',
-          description: 'Unit 301 - Plumbing Issue',
-          time: '2 hours ago'
-        },
-        {
-          type: 'payment',
-          title: 'Payment Received',
-          description: 'Quarterly Levy - Unit 205',
-          time: '5 hours ago'
-        },
-        {
-          type: 'forum',
-          title: 'New Forum Post',
-          description: 'Building BBQ Event',
-          time: '1 day ago'
-        }
-      ]
-    };
-
-    res.status(200).json(stats);
+    res.status(200).json({
+      recentMaintenance: maintenance,
+      recentDocuments: documents,
+      recentForums: forums
+    });
   } catch (error) {
-    console.error('Dashboard error:', error);
-    res.status(500).json({ message: 'Error fetching dashboard data' });
+    res.status(500).json({ error: 'Failed to fetch dashboard data' });
   }
 }

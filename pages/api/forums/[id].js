@@ -1,5 +1,6 @@
 import dbConnect from '../../../lib/mongoose';
 import Forum from '../../../models/Forum';
+import { v4 as uuidv4 } from 'uuid';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
   switch (req.method) {
     case 'GET':
       try {
-        const forum = await Forum.findOne({ id });
+        const forum = await Forum.findOne({ id }).lean();
         if (!forum) {
           return res.status(404).json({ error: 'Forum not found' });
         }
@@ -40,16 +41,24 @@ export default async function handler(req, res) {
           return res.status(404).json({ error: 'Forum not found' });
         }
 
-        forum.comments.push({
-          id: new Date().getTime().toString(),
+        // Create new comment with the current user's data
+        const newComment = {
+          id: uuidv4(),
           content: req.body.content,
           authorId: user.username,
           createdAt: new Date()
-        });
+        };
 
+        // Add comment to forum
+        forum.comments.push(newComment);
+        forum.updatedAt = new Date();
+        
         await forum.save();
-        res.status(201).json(forum);
+
+        // Return only the new comment
+        res.status(200).json({ comment: newComment });
       } catch (error) {
+        console.error('Comment creation error:', error);
         res.status(500).json({ error: 'Failed to add comment' });
       }
       break;

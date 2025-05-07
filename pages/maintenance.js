@@ -48,7 +48,7 @@ const Maintenance = () => {
       if (!response.ok) throw new Error('Failed to fetch requests');
       const data = await response.json();
       console.log('Fetched requests:', data);
-      setRequests(data);
+      setRequests(data.requests || []); // Access the requests array from the response
       setLoading(false);
     } catch (err) {
       console.error('Error fetching requests:', err);
@@ -73,7 +73,7 @@ const Maintenance = () => {
 
   useEffect(() => {
     if (!user) {
-      router.push('/login');
+      router.push('/');
       return;
     }
     if (!['admin', 'secretary', 'user'].includes(user.role)) {
@@ -147,7 +147,7 @@ const Maintenance = () => {
 
   const handleStatusUpdate = async (id, newStatus) => {
     try {
-      const response = await fetch(`/api/maintenance?id=${id}`, {
+      const response = await fetch(`/api/maintenance/${id}`, {  // Changed URL format
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -187,7 +187,7 @@ const Maintenance = () => {
         return;
       }
 
-      const response = await fetch(`/api/maintenance?id=${selectedRequestId}`, {
+      const response = await fetch(`/api/maintenance/${selectedRequestId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -196,7 +196,8 @@ const Maintenance = () => {
         body: JSON.stringify({ 
           status: 'completed',
           charge: charge,
-          paid: false
+          paid: false,
+          chargeDate: new Date().toISOString()
         })
       });
 
@@ -229,7 +230,7 @@ const Maintenance = () => {
     if (!confirm('Are you sure you want to delete this request?')) return;
 
     try {
-      const response = await fetch(`/api/maintenance?id=${id}`, {
+      const response = await fetch(`/api/maintenance/${id}`, {  // Changed URL format
         method: 'DELETE',
         headers: getAuthHeader()
       });

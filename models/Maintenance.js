@@ -16,5 +16,5 @@ const maintenanceSchema = new Schema({
   paidAt: { type: Date }
 });
 
-const Maintenance = models.Maintenance || model('Maintenance', maintenanceSchema);
+const Maintenance = models.maintenances || model('maintenances', maintenanceSchema);
 export default Maintenance;

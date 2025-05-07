@@ -18,5 +18,5 @@ const forumSchema = new Schema({
   comments: [commentSchema]
 });
 
-const Forum = models.Forum || model('Forum', forumSchema);
+const Forum = models.forums || model('forums', forumSchema);
 export default Forum;

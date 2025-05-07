@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/router';
 import Image from 'next/image';
+import DbStatus from '../components/DbStatus';
 
 const Home = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
@@ -160,6 +161,7 @@ const Home = () => {
 
       <footer className="relative z-10 bg-blue-600 bg-opacity-90 text-white p-4 text-center">
         <p>&copy; 2025 Strata Building Management. All rights reserved.</p>
+        <DbStatus />
       </footer>
     </div>
   );

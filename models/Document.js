@@ -11,5 +11,5 @@ const documentSchema = new Schema({
   path: { type: String, required: true }
 });
 
-const Document = models.Document || model('Document', documentSchema);
+const Document = models.documents || model('documents', documentSchema);
 export default Document;

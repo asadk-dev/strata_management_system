@@ -11,5 +11,5 @@ const transactionSchema = new Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-const Transaction = models.Transaction || model('Transaction', transactionSchema);
+const Transaction = models.transactions || model('transactions', transactionSchema);
 export default Transaction;

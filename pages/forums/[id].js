@@ -54,13 +54,11 @@ export default function ForumPost() {
     }
   };
 
+  // In the handleComment function
   const handleComment = async (e) => {
     e.preventDefault();
-    if (!user) {
-      alert('Please log in to comment');
-      return;
-    }
-
+    if (!newComment.trim()) return;
+  
     try {
       const response = await fetch(`/api/forums/${id}`, {
         method: 'POST',
@@ -68,17 +66,24 @@ export default function ForumPost() {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify({ content: newComment }),
+        body: JSON.stringify({ content: newComment })
       });
-      if (!response.ok) throw new Error('Failed to add comment');
+  
+      if (!response.ok) {
+        throw new Error('Failed to add comment');
+      }
+  
       const data = await response.json();
-      setForum({
-        ...forum,
-        comments: [...forum.comments, data]
-      });
+      
+      // Update the forum state with the new comment
+      setForum(prevForum => ({
+        ...prevForum,
+        comments: [...prevForum.comments, data.comment]
+      }));
+      
       setNewComment('');
-    } catch (err) {
-      setError(err.message);
+    } catch (error) {
+      setError(error.message);
     }
   };
 

@@ -1,5 +1,4 @@
-{
-  "adminLevies": [
+[
     {
       "id": "garbage",
       "title": "Garbage Collection",
@@ -87,4 +86,3 @@
       "enabled": true
     }
   ]
-}

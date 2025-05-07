@@ -71,16 +71,13 @@
   },
   "userBalances": {
     "user1": {
-      "balance": 800,
-      "levies": []
+      "balance": 800
     },
     "admin": {
-      "balance": 0,
-      "levies": []
+      "balance": 0
     },
     "sample": {
-      "balance": 500,
-      "levies": []
+      "balance": 500
     }
   }
 }

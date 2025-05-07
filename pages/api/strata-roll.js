@@ -26,17 +26,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const [units, users] = await Promise.all([
-      Unit.find({}),
-      User.find({}).select('-password')
-    ]);
-
-    const strataRoll = units.map(unit => ({
-      ...unit.toObject(),
-      owner: users.find(user => user.username === unit.owner)
-    }));
-
-    res.status(200).json({ strataRoll });
+    const users = await User.find({}).select('-password').lean();
+    const filteredUsers = users.filter(user => user.role && !['admin', 'user'].includes(user.role));
+    res.status(200).json({ users: filteredUsers }); // Return object with users array
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch strata roll' });
   }

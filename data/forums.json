@@ -1,5 +1,4 @@
-{
-  "forums": [
+[
     {
       "id": "2cba0e9e-fd1c-4842-9e0c-5af7ac1c46ec",
       "title": "Admin Post",
@@ -47,4 +46,3 @@
       ]
     }
   ]
-}

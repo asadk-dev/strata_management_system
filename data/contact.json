@@ -1,5 +1,4 @@
-{
-  "messages": [
+[
     {
       "id": "ec680688-0701-449b-b4df-c5b363f9b64d",
       "name": "Test",
@@ -46,4 +45,3 @@
       "status": "New"
     }
   ]
-}

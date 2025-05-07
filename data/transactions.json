@@ -1,5 +1,4 @@
-{
-  "transactions": [
+[
     {
       "id": "0729a19f-c9fc-4ba5-9479-090fc173beb9",
       "type": "deposit",
@@ -55,4 +54,3 @@
       "createdAt": "2025-04-09T03:59:29.761Z"
     }
   ]
-}

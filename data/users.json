@@ -1,5 +1,4 @@
-{
-  "users": [
+[
     {
       "username": "admin",
       "password": "admin123",
@@ -71,4 +70,3 @@
       "primaryContact": true
     }
   ]
-}

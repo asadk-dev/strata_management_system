@@ -21,5 +21,5 @@ const financeSchema = new Schema({
   sinkingFund: fundSchema
 });
 
-const Finance = models.Finance || model('Finance', financeSchema);
+const Finance = models.finances || model('finances', financeSchema);
 export default Finance;

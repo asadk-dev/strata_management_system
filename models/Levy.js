@@ -14,5 +14,5 @@ const levySchema = new Schema({
   status: { type: String, required: true }
 });
 
-const Levy = models.Levy || model('Levy', levySchema);
+const Levy = models.Levy || model('levys', levySchema);
 export default Levy;

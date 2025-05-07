@@ -10,5 +10,5 @@ const unitSchema = new Schema({
   size: { type: Number, required: true }
 });
 
-const Unit = models.Unit || model('Unit', unitSchema);
+const Unit = models.units || model('Unit', unitSchema);
 export default Unit;

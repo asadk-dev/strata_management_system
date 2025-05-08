@@ -44,9 +44,7 @@ const Documents = () => {
       });
       if (!response.ok) throw new Error('Failed to fetch documents');
       const data = await response.json();
-      console.log('Fetched documents:', data);
-      console.log('Current user:', user);
-      setDocuments(data);
+      setDocuments(data.documents || []); // Access documents array from response
     } catch (err) {
       setError(err.message);
     } finally {
@@ -69,53 +67,45 @@ const Documents = () => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    
-    // Check if the user has permission to upload this type of document
-    const canUpload = user && (
-      user.role === 'admin' || 
-      (user.role === 'treasurer' && newDocument.type === 'financial') ||
-      (user.role === 'secretary' && newDocument.type === 'general') // Secretary can upload general
-    );
+    setUploadError(null);
 
-    if (!canUpload) {
-      alert('You do not have permission to upload this type of document.');
+    if (!newDocument.file) {
+      setUploadError('Please select a file');
       return;
     }
 
-    try {
-      const formData = new FormData();
-      formData.append('file', newDocument.file);
+    const formData = new FormData();
+    formData.append('file', newDocument.file);
+    formData.append('title', newDocument.title);
+    formData.append('type', newDocument.type);
+    formData.append('unitNumber', newDocument.unitNumber || 'all');
+    formData.append('uploadedBy', user.username);
 
-      // First upload the file
-      const uploadResponse = await fetch('/api/upload', {
+    try {
+      const response = await fetch('/api/upload', {
         method: 'POST',
         headers: getAuthHeader(),
         body: formData
       });
 
-      if (!uploadResponse.ok) throw new Error('Failed to upload file');
-      const { fileName } = await uploadResponse.json();
-
-      // Then create the document record
-      const response = await fetch('/api/documents', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        },
-        body: JSON.stringify({
-          ...newDocument,
-          fileName
-        }),
-      });
-
-      if (!response.ok) throw new Error('Failed to create document');
       const data = await response.json();
-      setDocuments([...documents, data]);
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to upload document');
+      }
+
+      // Update documents list with new document
+      setDocuments(prev => [...prev, data.document]);
       setShowUploadModal(false);
-      setNewDocument({ title: '', type: 'general', unitNumber: '', file: null });
-    } catch (err) {
-      setError(err.message);
+      setNewDocument({
+        title: '',
+        type: user?.role === 'treasurer' ? 'financial' : 'general',
+        unitNumber: '',
+        file: null
+      });
+    } catch (error) {
+      console.error('Upload error:', error);
+      setUploadError(error.message);
     }
   };
 

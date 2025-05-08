@@ -9,7 +9,6 @@ const userSchema = new Schema({
   phone: { type: String, required: true },
   unitNumber: { type: String },
   primaryContact: { type: Boolean, default: true }
-});
-
+}, { strict: false }); // Add this option to allow additional fields that might exist in your data
 const User = models.users || model('users', userSchema);
 export default User;

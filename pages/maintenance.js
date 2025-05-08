@@ -48,7 +48,7 @@ const Maintenance = () => {
       if (!response.ok) throw new Error('Failed to fetch requests');
       const data = await response.json();
       console.log('Fetched requests:', data);
-      setRequests(data);
+      setRequests(data.requests || []); // Access the requests array from the response
       setLoading(false);
     } catch (err) {
       console.error('Error fetching requests:', err);

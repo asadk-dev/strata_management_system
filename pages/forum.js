@@ -33,8 +33,9 @@ const Forum = () => {
         headers: getAuthHeader()
       });
       if (!response.ok) throw new Error('Failed to fetch forums');
+      // In the fetchForums function
       const data = await response.json();
-      setForums(data);
+      setForums(data.forums || []); // Access the forums array from the response
     } catch (err) {
       setError(err.message);
     } finally {
@@ -249,3 +250,39 @@ const Forum = () => {
 };
 
 export default Forum;
+
+
+const handleCommentSubmit = async (forumId, comment) => {
+  try {
+    const response = await fetch(`/api/forums/${forumId}/comments`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader()
+      },
+      body: JSON.stringify({ content: comment })
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to add comment');
+    }
+
+    const data = await response.json();
+    
+    // Update the forums state with the new comment
+    setForums(prevForums => 
+      prevForums.map(forum => {
+        if (forum.id === forumId) {
+          return {
+            ...forum,
+            comments: [...(forum.comments || []), data.comment]
+          };
+        }
+        return forum;
+      })
+    );
+  } catch (error) {
+    console.error('Error adding comment:', error);
+    setError('Failed to add comment');
+  }
+};

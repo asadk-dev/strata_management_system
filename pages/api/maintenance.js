@@ -3,31 +3,17 @@ import Maintenance from '../../models/Maintenance';
 
 export default async function handler(req, res) {
   await dbConnect();
-  
-  const { method, body, headers } = req;
-  
-  // Keep your existing auth logic
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
 
-  const user = getUser();
-  if (!user) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
+  const { method } = req;
 
   switch (method) {
     case 'GET':
       try {
-        const requests = await Maintenance.find({});
-        res.status(200).json({ requests });
+        const requests = await Maintenance.find({}).lean();
+        console.log('Fetched maintenance requests:', requests);
+        res.status(200).json({ requests }); // Return as an object with requests array
       } catch (error) {
+        console.error('Maintenance fetch error:', error);
         res.status(500).json({ error: 'Failed to fetch maintenance requests' });
       }
       break;

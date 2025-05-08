@@ -30,12 +30,15 @@ const StrataRoll = () => {
       setLoading(true);
       const response = await fetch('/api/strata-roll', { headers: getAuthHeader() });
       if (!response.ok) {
-         const errorData = await response.json().catch(() => ({})); // Catch potential JSON parsing errors
+         const errorData = await response.json().catch(() => ({}));
          throw new Error(errorData.error || 'Failed to fetch strata roll data');
       } 
       const data = await response.json();
-      // Filter on client-side as well, just in case API changes
-      setRollData(data.filter(member => member.role && !['admin', 'user'].includes(member.role)));
+      // First set the users array
+      const users = data.users || [];
+      // Then filter it
+      const filteredUsers = users.filter(member => member.role && !['admin', 'user'].includes(member.role));
+      setRollData(filteredUsers);
       setError(null);
     } catch (err) {
       console.error("Error fetching strata roll:", err);

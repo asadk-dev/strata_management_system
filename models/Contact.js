@@ -10,5 +10,4 @@ const contactSchema = new Schema({
   status: { type: String, default: 'New' }
 });
 
-const Contact = models.contacts || model('contacts', contactSchema);
-export default Contact;
+const Contact = models.contacts || model('contacts', contactSchema);export default Contact;

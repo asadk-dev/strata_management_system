@@ -1,5 +1,6 @@
 import dbConnect from '../../../lib/mongoose';
 import Maintenance from '../../../models/Maintenance';
+import Levy from '../../../models/Levy';
 import User from '../../../models/User';
 
 export default async function handler(req, res) {
@@ -58,6 +59,23 @@ export default async function handler(req, res) {
 
         if (!updatedRequest) {
           return res.status(404).json({ error: 'Maintenance request not found' });
+        }
+
+        // Create levy if status is completed and charge exists
+        if (status === 'completed' && charge) {
+          await Levy.create({
+            id: `levy_${Math.random().toString(36).substr(2, 9)}`,
+            maintenanceId: id,
+            title: `Charge for ${updatedRequest.title}`,
+            description: `Maintenance charge for ${updatedRequest.description}`,
+            unitNumber: updatedRequest.unitNumber,
+            amount: charge,
+            chargedTo: updatedRequest.createdBy,
+            chargedBy: user.username,
+            createdAt: new Date(),
+            dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+            status: 'pending'
+          });
         }
 
         res.status(200).json(updatedRequest);

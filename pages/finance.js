@@ -15,7 +15,7 @@ const Finance = () => {
   const [showAdminLevyModal, setShowAdminLevyModal] = useState(false);
   const [amount, setAmount] = useState('');
   const [levies, setLevies] = useState([]);
-  const [transactionHistory, setTransactionHistory] = useState([]);
+  const [adminLevies, setAdminLevies] = useState([]);
   const [adminLevyType, setAdminLevyType] = useState('garbage');
   const [adminLevyAmount, setAdminLevyAmount] = useState('');
   const [adminLevyDescription, setAdminLevyDescription] = useState('');
@@ -59,125 +59,35 @@ const Finance = () => {
   const loadAllData = async () => {
     try {
       setLoading(true);
-      
-      // Fetch actual finance data from the JSON file
-      const financeResponse = await fetch('/api/finance', {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
+      setError(null);
+  
+      const response = await fetch('/api/finance', {
+        headers: getAuthHeader()
       });
-      
-      if (!financeResponse.ok) {
-        throw new Error('Failed to fetch finance data');
+  
+      const data = await response.json();
+  
+      if (!data.success) {
+        throw new Error(data.error || 'Failed to fetch finance data');
       }
-      
-      const financeData = await financeResponse.json();
-      
-      // Ensure userBalances exists and initialize if needed
-      if (!financeData.userBalances) {
-        financeData.userBalances = {};
-      }
-      
-      // Initialize user's balance if it doesn't exist
-      if (!financeData.userBalances[user.username]) {
-        financeData.userBalances[user.username] = {
-          balance: 0
-        };
-      }
-      
-      // Set the finance data from the actual JSON
-      setFinanceData(financeData);
-      
-      // Generate transaction history from finance data
-      const transactions = [];
-      
-      // Add transactions from Capital Works Fund if admin user with funds data
-      if (financeData.funds && financeData.funds.capitalWorks && financeData.funds.capitalWorks.transactions) {
-        financeData.funds.capitalWorks.transactions.forEach(tx => {
-          transactions.push({
-            id: tx.id,
-            date: tx.date,
-            type: tx.type,
-            description: tx.description,
-            amount: tx.amount,
-            status: 'completed',
-            unitNumber: tx.unitNumber,
-            chargedTo: tx.chargedTo
-          });
+  
+      setFinanceData(data.finance);
+      setLevies(data.levies || []);
+  
+      if (user?.role === 'admin') {
+        const adminResponse = await fetch('/api/admin-levies', {
+          headers: getAuthHeader()
         });
-      }
-      
-      // Add transactions from Administration Fund if admin user with funds data
-      if (financeData.funds && financeData.funds.administration && financeData.funds.administration.transactions) {
-        financeData.funds.administration.transactions.forEach(tx => {
-          transactions.push({
-            id: tx.id,
-            date: tx.date,
-            type: tx.type,
-            description: tx.description,
-            amount: tx.amount,
-            status: 'completed',
-            unitNumber: tx.unitNumber,
-            chargedTo: tx.chargedTo
-          });
-        });
-      }
-      
-      // Sort transactions by date (newest first)
-      transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
-      setTransactionHistory(transactions);
-      
-      // Fetch levies directly from levies.json
-      const leviesResponse = await fetch('/api/levies', {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
-      });
-      
-      if (!leviesResponse.ok) {
-        throw new Error('Failed to fetch levies data');
-      }
-      
-      // Fetch upcoming administration levies for the current user
-      const upcomingAdminLeviesResponse = await fetch('/api/admin-levies?action=upcoming&username=' + user.username, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeader()
-        }
-      });
-      
-      if (upcomingAdminLeviesResponse.ok) {
-        const upcomingLevies = await upcomingAdminLeviesResponse.json();
-        setUpcomingAdminLevies(upcomingLevies);
-      } else {
-        console.error('Failed to fetch upcoming admin levies');
-      }
-      
-      // Fetch admin levies configuration if user is admin or treasurer
-      if (user?.role === 'admin' || user?.role === 'treasurer') {
-        const adminLeviesConfigResponse = await fetch('/api/admin-levies?action=config', {
-          headers: {
-            'Content-Type': 'application/json',
-            ...getAuthHeader()
-          }
-        });
-        
-        if (adminLeviesConfigResponse.ok) {
-          const configData = await adminLeviesConfigResponse.json();
-          setAdminLeviesConfig(configData.adminLevies || []);
-        } else {
-          console.error('Failed to fetch admin levies configuration');
+  
+        if (adminResponse.ok) {
+          const adminData = await adminResponse.json();
+          setAdminLevies(adminData.adminLevies || []);
         }
       }
-      
-      const leviesData = await leviesResponse.json();
-      setLevies(leviesData);
-      setLoading(false);
     } catch (err) {
       console.error('Error loading data:', err);
-      setError('Failed to load data: ' + err.message);
+      setError(err.message);
+    } finally {
       setLoading(false);
     }
   };

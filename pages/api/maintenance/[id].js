@@ -34,18 +34,63 @@ export default async function handler(req, res) {
       }
       break;
 
-    case 'PUT':
+    case 'PATCH':
       try {
+        // Verify admin permissions
+        if (!['admin', 'secretary'].includes(user.role)) {
+          return res.status(403).json({ error: 'Not authorized to complete requests' });
+        }
+
+        const { status, charge, paid, chargeDate } = req.body;
+        const updateData = {
+          status: status || 'completed',
+          ...(charge !== undefined && { charge }),
+          ...(paid !== undefined && { paid }),
+          ...(chargeDate !== undefined && { chargeDate }),
+          updatedAt: new Date()
+        };
+
         const updatedRequest = await Maintenance.findOneAndUpdate(
           { id },
-          { ...req.body, updatedAt: new Date() },
+          updateData,
           { new: true }
         );
+
         if (!updatedRequest) {
           return res.status(404).json({ error: 'Maintenance request not found' });
         }
+
         res.status(200).json(updatedRequest);
       } catch (error) {
+        console.error('PATCH error:', error);
+        res.status(500).json({ error: 'Failed to complete maintenance request' });
+      }
+      break;
+
+    case 'PUT':
+      try {
+        const { status, charge, paid, chargeDate } = req.body;
+        const updateData = {
+          status,
+          ...(charge !== undefined && { charge }),
+          ...(paid !== undefined && { paid }),
+          ...(chargeDate !== undefined && { chargeDate }),
+          updatedAt: new Date()
+        };
+
+        const updatedRequest = await Maintenance.findOneAndUpdate(
+          { id },
+          updateData,
+          { new: true }
+        );
+
+        if (!updatedRequest) {
+          return res.status(404).json({ error: 'Maintenance request not found' });
+        }
+
+        res.status(200).json(updatedRequest);
+      } catch (error) {
+        console.error('PATCH error:', error);
         res.status(500).json({ error: 'Failed to update maintenance request' });
       }
       break;
@@ -69,7 +114,7 @@ export default async function handler(req, res) {
       break;
 
     default:
-      res.setHeader('Allow', ['GET', 'PUT', 'DELETE']);
+      res.setHeader('Allow', ['GET', 'PATCH', 'PUT', 'DELETE']);
       res.status(405).end(`Method ${req.method} Not Allowed`);
   }
 }

@@ -1,6 +1,7 @@
 import dbConnect from '../../lib/mongoose';
 import Finance from '../../models/Finance';
 import User from '../../models/User';
+import Unit from '../../models/Unit';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -24,20 +25,27 @@ export default async function handler(req, res) {
   switch (method) {
     case 'GET':
       try {
-        const financeData = await Finance.findOne({});
+        // Fetch finance data
+        const financeData = await Finance.findOne({}).lean();
+        
         if (!financeData) {
           return res.status(404).json({ error: 'Finance data not found' });
         }
 
-        // Properly calculate user balance
-        const userBalance = financeData.userBalances?.[user.username]?.balance || 0;
-
-        res.status(200).json({
-          ...financeData.toObject(),
+        // Extract user balance directly from the finance data structure
+        // This matches how capital works data is successfully retrieved
+        const userBalance = financeData.funds?.userBalances?.[user.username]?.balance || 0;
+        
+        // Return the complete finance data with user balance
+        const responseData = {
+          ...financeData,
           userBalance
-        });
+        };
+        
+        res.status(200).json(responseData);
       } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch finance data' });
+        console.error('Finance fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch finance data', details: error.message });
       }
       break;
 

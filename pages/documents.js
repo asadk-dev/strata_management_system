@@ -91,7 +91,14 @@ const Documents = () => {
         body: formData
       });
 
-      const data = await response.json();
+      let data;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Unexpected response: ${text}`);
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to upload document');

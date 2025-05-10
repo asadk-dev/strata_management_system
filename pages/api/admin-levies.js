@@ -1,6 +1,7 @@
 import dbConnect from '../../lib/mongoose';
 import AdminLevy from '../../models/AdminLevy';
 import User from '../../models/User';
+import Unit from '../../models/Unit';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -24,28 +25,54 @@ export default async function handler(req, res) {
   switch (method) {
     case 'GET':
       try {
-        // Fetch all admin levies with proper projection
-        const adminLevies = await AdminLevy.find({}, { _id: 0, __v: 0 }).lean();
+        // Log to verify we're hitting this endpoint
+        console.log('Fetching admin levies for user:', user.username, 'role:', user.role);
         
-        // For regular users, filter enabled levies and calculate user amounts
+        // Use direct MongoDB query to ensure we're getting data
+        const db = await dbConnect();
+        const collection = db.connection.db.collection('adminlevies');
+        const adminLeviesRaw = await collection.find({}).toArray();
+        
+        // Convert MongoDB documents to plain objects
+        const adminLevies = adminLeviesRaw.map(doc => {
+          // Remove MongoDB specific fields
+          const { _id, __v, ...levy } = doc;
+          return levy;
+        });
+        
+        console.log('Found admin levies:', adminLevies.length);
+        
         if (!['admin', 'secretary'].includes(user.role)) {
-          const userData = await User.findOne({ username: user.username }, { unitCount: 1 }).lean();
-          if (!userData) {
-            return res.status(404).json({ error: 'User not found' });
-          }
+          // For regular users, calculate unit count
+          const userUnits = await Unit.countDocuments({ owner: user.username });
           
           const filteredLevies = adminLevies
             .filter(levy => levy.enabled)
             .map(levy => ({
               ...levy,
-              userAmount: levy.amount * (userData.unitCount || 1)
+              userAmount: levy.amount * userUnits
             }));
             
+          console.log('Sending filtered admin levies:', filteredLevies);
           return res.status(200).json({ adminLevies: filteredLevies });
         }
         
         // For admin/secretary, return all levies
-        res.status(200).json({ adminLevies });
+        console.log('Sending all admin levies to admin/secretary');
+        
+        // Make sure each levy has all required fields
+        const processedLevies = adminLevies.map(levy => ({
+          id: levy.id || '',
+          title: levy.title || '',
+          description: levy.description || '',
+          amount: levy.amount || 0,
+          frequency: levy.frequency || '',
+          enabled: levy.enabled !== undefined ? levy.enabled : true,
+          // Add any other fields that might be expected by the frontend
+        }));
+        
+        console.log('Processed levies sample:', processedLevies[0]);
+        res.status(200).json({ adminLevies: processedLevies });
       } catch (error) {
         console.error('Admin levies fetch error:', error);
         res.status(500).json({ error: 'Failed to fetch admin levies', details: error.message });

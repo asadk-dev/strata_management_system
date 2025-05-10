@@ -15,40 +15,40 @@ export default async function handler(req, res) {
     }
   };
 
-  const user = getUser();
-  if (!user) {
-    return res.status(403).json({ error: 'Unauthorized' });
-  }
-
   switch (method) {
     case 'GET':
       try {
-        const forums = await Forum.find({}).lean();
+        const forums = await Forum.find({}).sort({ createdAt: -1 });
         res.status(200).json({ forums });
       } catch (error) {
+        console.error('Failed to fetch forums:', error);
         res.status(500).json({ error: 'Failed to fetch forums' });
       }
       break;
 
     case 'POST':
       try {
-        // Create new forum with proper structure
+        const user = getUser();
+        if (!user) return res.status(401).json({ error: 'Unauthorized' });
+
+        if (!body.title || !body.content || !body.category) {
+          return res.status(400).json({ error: 'Missing required fields' });
+        }
+
         const newForum = new Forum({
-          id: body.id,
           title: body.title,
           content: body.content,
           category: body.category,
-          authorId: user.username,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-          comments: []
+          authorId: user.username
         });
 
-        await newForum.save();
-        res.status(201).json({ forum: newForum.toObject() });
+        const savedForum = await newForum.save();
+        res.status(201).json({ 
+          forum: savedForum // Now savedForum.id will be the UUID string
+        });
       } catch (error) {
         console.error('Forum creation error:', error);
-        res.status(500).json({ error: 'Failed to create forum' });
+        res.status(500).json({ error: error.message || 'Failed to create forum' });
       }
       break;
 

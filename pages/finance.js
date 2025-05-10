@@ -64,7 +64,10 @@ const Finance = () => {
     try {
       setLoading(true);
       setError(null);
-  
+      
+      // Log the auth token to verify it's being sent correctly
+      console.log('Auth token present:', !!localStorage.getItem('authToken'));
+      
       // Fetch finance data
       const financeResponse = await fetch('/api/finance', {
         headers: getAuthHeader()
@@ -75,7 +78,18 @@ const Finance = () => {
       }
       const financeData = await financeResponse.json();
       setFinanceData(financeData);
-  
+      
+      // Fetch admin levies with explicit logging
+      console.log('Fetching admin levies...');
+      const adminLeviesRes = await fetch('/api/admin-levies', {
+        headers: getAuthHeader()
+      });
+      
+      console.log('Admin levies response status:', adminLeviesRes.status);
+      const adminLeviesData = await adminLeviesRes.json();
+      console.log('Admin levies data received:', adminLeviesData);
+      setAdminLevies(adminLeviesData.adminLevies || []);
+      
       // Fetch user's levies
       const leviesResponse = await fetch('/api/levies', {
         headers: getAuthHeader()
@@ -87,33 +101,13 @@ const Finance = () => {
             setError('Access denied. Please check your permissions.');
             return;
           }
-          // For admins, try to fetch admin-specific levies
-          const adminResponse = await fetch('/api/levies', {
-            headers: getAuthHeader()
-          });
-          if (!adminResponse.ok) {
-            throw new Error('Failed to fetch admin levies');
-          }
-          const adminData = await adminResponse.json();
-          setLevies(adminData.levies || []);
-          return;
         }
         const errorData = await leviesResponse.json();
         throw new Error(errorData.error || 'Failed to fetch levies');
       }
       const leviesData = await leviesResponse.json();
       setLevies(leviesData.levies || []);
-  
-      // Fetch admin levies if user is admin
-      if (user?.role === 'admin') {
-        const adminResponse = await fetch('/api/admin-levies', {
-          headers: getAuthHeader()
-        });
-        if (adminResponse.ok) {
-          const adminData = await adminResponse.json();
-          setAdminLevies(adminData.adminLevies || []);
-        }
-      }
+      
     } catch (err) {
       console.error('Error loading data:', err);
       setError(err.message);
@@ -429,7 +423,6 @@ const Finance = () => {
     );
   };
 
-  // Upcoming Administration Levies Section for Users
   const renderUpcomingAdminLevies = () => {
     // Ensure we have an array to work with
     const leviesArray = Array.isArray(upcomingAdminLevies) ? upcomingAdminLevies : 
@@ -439,11 +432,24 @@ const Finance = () => {
     const unitCount = financeData?.unitCount || 1;
 
     // For admin/treasurer, show all users' levies
-    // For regular users, show only their levies
+    // For regular users, filter levies specifically for their unit
     const userLevies = canManageFinance ? 
       leviesArray.flatMap(user => user.levies || []) :
-      (leviesArray.length > 0 ? leviesArray[0]?.levies || [] : []);
-
+      leviesArray
+        .filter(userData => 
+          userData.username === user.username || 
+          userData.unitNumber === user.unitNumber
+        )
+        .flatMap(userData => {
+          // Ensure we have valid levies and map them with user-specific data
+          const levies = userData.levies || [];
+          return levies.map(levy => ({
+            ...levy,
+            userAmount: (typeof levy.amount === 'number' ? levy.amount : 0) * unitCount
+          }));
+        });
+    
+    
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
         <h2 className="text-xl font-semibold mb-4">
@@ -453,9 +459,8 @@ const Finance = () => {
           {canManageFinance 
             ? 'These are the scheduled administration charges that will be automatically applied to all units.'
             : 'These are the scheduled administration charges that will be automatically applied to your account.'}
-          No action is required - they will be processed on the due date.
         </p>
-        
+
         {userLevies.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
@@ -469,7 +474,7 @@ const Finance = () => {
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Units Owned</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Total Amount</th>
                   <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Next Due Date</th>
-                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray-700">Frequency</th>
+                  <th className="py-2 px-4 text-left text-sm font-semibold text-gray_700">Frequency</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -586,7 +591,6 @@ const Finance = () => {
   // Admin Levy Configuration Section
   const renderAdminLevyConfigSection = () => {
     // Show this section only to admin/treasurer (committee members view finances but don't configure)
-    if (!canManageFinance) return null;
 
     return (
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
@@ -599,7 +603,7 @@ const Finance = () => {
           These levies will be automatically generated based on their frequency.
         </p>
 
-        {adminLeviesConfig.length > 0 ? (
+        {adminLevies.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="min-w-full bg-white">
               <thead className="bg-gray-100">
@@ -612,7 +616,7 @@ const Finance = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {adminLeviesConfig.map(levy => (
+                {adminLevies.map(levy => (
                   <tr key={levy.id} className="hover:bg-gray-50">
                     <td className="py-3 px-4 capitalize">
                       {levy.title}

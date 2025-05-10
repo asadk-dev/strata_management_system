@@ -1,5 +1,5 @@
 import dbConnect from '../../lib/mongoose';
-import Maintenance from '../../models/Maintenance';
+import Maintenance from '../../models/maintenance';
 
 export default async function handler(req, res) {
   await dbConnect();

@@ -10,5 +10,5 @@ const adminLevySchema = new Schema({
   enabled: { type: Boolean, default: true }
 });
 
-const AdminLevy = models.AdminLevy || model('AdminLevy', adminLevySchema);
+const AdminLevy = models.adminlevies || model('adminlevies', adminLevySchema);
 export default AdminLevy;

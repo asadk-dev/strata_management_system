@@ -3,7 +3,7 @@ import Unit from '../../models/Unit';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, body, headers } = req;
+  const { method, body, headers, query } = req;
 
   const getUser = () => {
     const authHeader = headers.authorization;
@@ -16,16 +16,28 @@ export default async function handler(req, res) {
   };
 
   const user = getUser();
-  if (!user || !['admin', 'secretary'].includes(user.role)) {
-    return res.status(403).json({ error: 'Unauthorized' });
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   switch (method) {
     case 'GET':
       try {
-        const units = await Unit.find({});
-        res.status(200).json({ units });
+        if (query.action === 'my-units') {
+          // For regular users, return only their units
+          const units = await Unit.find({ owner: user.username });
+          return res.status(200).json({ units });
+        }
+        
+        // For admin/secretary, return all units
+        if (['admin', 'secretary'].includes(user.role)) {
+          const units = await Unit.find({});
+          return res.status(200).json({ units });
+        }
+        
+        return res.status(403).json({ error: 'Unauthorized' });
       } catch (error) {
+        console.error('Error fetching units:', error);
         res.status(500).json({ error: 'Failed to fetch units' });
       }
       break;

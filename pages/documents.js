@@ -54,8 +54,11 @@ const Documents = () => {
 
   const fetchUnits = async () => {
     try {
-      const response = await fetch('/api/units', {
-        headers: getAuthHeader()
+      const response = await fetch('/api/units?action=my-units', {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
+        }
       });
       if (!response.ok) throw new Error('Failed to fetch units');
       const data = await response.json();

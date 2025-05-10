@@ -16,23 +16,14 @@ const MyUnits = () => {
     loadMyUnits();
   }, []);
 
-  // Helper to get auth header for API requests
-  const getAuthHeader = () => {
-    if (!user) return {};
-    return {
-      'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
-    };
-  };
-
   const loadMyUnits = async () => {
     try {
       setLoading(true);
       
-      // Fetch user's units data
       const unitsResponse = await fetch('/api/units?action=my-units', {
         headers: {
           'Content-Type': 'application/json',
-          ...getAuthHeader()
+          'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
         }
       });
       

@@ -16,21 +16,32 @@ export default async function handler(req, res) {
   };
 
   const user = getUser();
-  if (!user || !['admin', 'treasurer'].includes(user.role)) {
-    return res.status(403).json({ error: 'Unauthorized' });
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthenticated' });
   }
 
+  // Allow all authenticated users to access basic finance data
   switch (method) {
     case 'GET':
       try {
-        const levies = await Levy.find({});
-        res.status(200).json({ levies });
+        if (['admin', 'treasurer'].includes(user.role)) {
+          const levys = await Levy.find({});
+          return res.status(200).json({ levys });
+        }
+        const userLevys = await Levy.find({ chargedTo: user.username });
+        res.status(200).json({ levys: userLevys });
       } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch levies' });
+        res.status(500).json({ error: 'Failed to fetch levys' });
       }
       break;
 
+    // Restrict write operations to admin/treasurer
     case 'POST':
+    case 'PUT':
+    case 'DELETE':
+      if (!['admin', 'treasurer'].includes(user.role)) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
       try {
         const levy = await Levy.create({
           id: body.id,

@@ -16,8 +16,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = (userData) => {
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
+    const user = {
+      ...userData,
+      token: btoa(JSON.stringify({
+        username: userData.username,
+        role: userData.role
+      }))
+    };
+    setUser(user);
+    localStorage.setItem('user', JSON.stringify(user));
   };
 
   const logout = () => {

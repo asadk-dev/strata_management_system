@@ -48,37 +48,67 @@ const Finance = () => {
     return null;
   }
 
-  // Helper to get auth header for API requests
   const getAuthHeader = () => {
     if (!user) return {};
     return {
-      'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
+      'Authorization': `Bearer ${btoa(JSON.stringify({
+        username: user.username,
+        role: user.role,
+        token: user.token
+      }))}`,
+      'Content-Type': 'application/json'
     };
-  };
-
+  }; 
+  
   const loadAllData = async () => {
     try {
       setLoading(true);
       setError(null);
   
-      const response = await fetch('/api/finance', {
+      // Fetch finance data
+      const financeResponse = await fetch('/api/finance', {
         headers: getAuthHeader()
       });
-  
-      const data = await response.json();
-  
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch finance data');
+      if (!financeResponse.ok) {
+        const errorData = await financeResponse.json();
+        throw new Error(errorData.error || 'Failed to fetch finance data');
       }
+      const financeData = await financeResponse.json();
+      setFinanceData(financeData);
   
-      setFinanceData(data.finance);
-      setLevies(data.levies || []);
+      // Fetch user's levies
+      const leviesResponse = await fetch('/api/levies', {
+        headers: getAuthHeader()
+      });
+      if (!leviesResponse.ok) {
+        if (leviesResponse.status === 403) {
+          // Only show error message for non-admin users
+          if (!canManageFinance) {
+            setError('Access denied. Please check your permissions.');
+            return;
+          }
+          // For admins, try to fetch admin-specific levies
+          const adminResponse = await fetch('/api/levies', {
+            headers: getAuthHeader()
+          });
+          if (!adminResponse.ok) {
+            throw new Error('Failed to fetch admin levies');
+          }
+          const adminData = await adminResponse.json();
+          setLevies(adminData.levies || []);
+          return;
+        }
+        const errorData = await leviesResponse.json();
+        throw new Error(errorData.error || 'Failed to fetch levies');
+      }
+      const leviesData = await leviesResponse.json();
+      setLevies(leviesData.levies || []);
   
+      // Fetch admin levies if user is admin
       if (user?.role === 'admin') {
         const adminResponse = await fetch('/api/admin-levies', {
           headers: getAuthHeader()
         });
-  
         if (adminResponse.ok) {
           const adminData = await adminResponse.json();
           setAdminLevies(adminData.adminLevies || []);
@@ -343,18 +373,17 @@ const Finance = () => {
     }
   };
 
-  // Charged Levies Section for Admins
   const renderChargedLevies = () => {
     // Filter and sort levies for admin view - only maintenance levies
     const maintenanceLevies = levies
-      .filter(levy => levy.status !== 'paid' && levy.maintenanceId)
+      .filter(levy => levy.status === 'pending' && levy.maintenanceId)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
+  
     // Filter and sort administration levies
     const adminLevies = levies
-      .filter(levy => levy.status !== 'paid' && !levy.maintenanceId && levy.category === 'administration')
+      .filter(levy => levy.status === 'pending' && !levy.maintenanceId && levy.category === 'administration')
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
+  
     return (
       <div className="space-y-6">
         {/* Maintenance Levies */}
@@ -493,78 +522,48 @@ const Finance = () => {
     );
   };
 
-  // Pending Levies Section for Users
   const renderPendingLevies = () => {
-    // Filter common logic for pending levies
-    const isPendingAndForUser = (levy) => {
-      const isPending = levy.status === 'pending';
-      const isUnitPrimaryContact = user && levy.chargedTo === user.username;
-      const isUserUnit = user && user.unitNumber && levy.unitNumber === user.unitNumber;
-      
-      return isPending && (isUnitPrimaryContact || isUserUnit);
-    };
-
-    // Sort function for levies by due date
-    const sortByDueDate = (a, b) => {
-      const dateA = a.dueDate ? new Date(a.dueDate) : new Date(a.createdAt || Date.now());
-      const dateB = b.dueDate ? new Date(b.dueDate) : new Date(b.createdAt || Date.now());
-      return dateA - dateB;
-    };
-
-    // Filter maintenance levies
-    const maintenanceLevies = levies
-      .filter(levy => isPendingAndForUser(levy) && levy.maintenanceId)
-      .sort(sortByDueDate);
-
-    // Render a maintenance levy item with pay button
-    const renderMaintenanceLevyItem = (levy) => (
-      <div key={levy.id} className="border-b pb-4">
-        <div className="flex justify-between items-start mb-2">
-          <div>
-            <h3 className="font-semibold">
-              {levy.title || 'Maintenance Levy'} 
-              <span className="text-sm text-gray-500 ml-2">Unit {levy.unitNumber}</span>
-            </h3>
-            <p className="text-sm text-gray-600">{levy.description}</p>
-            <p className="text-sm text-gray-500">
-              Created: {new Date(levy.createdAt).toLocaleDateString()}
-              {' | '}
-              Due: {new Date(levy.dueDate).toLocaleDateString()}
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              Charged By: {levy.chargedBy} | Maintenance ID: {levy.maintenanceId}
-            </p>
-          </div>
-          <div className="text-right">
-            <span className="text-lg font-semibold">${levy.amount.toFixed(2)}</span>
-            <button
-              onClick={() => handlePayLevy(levy.id)}
-              className="block mt-2 bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
-            >
-              Pay Now
-            </button>
-          </div>
-        </div>
-      </div>
+    const userLevies = levies.filter(levy => 
+      levy.status === 'pending' && 
+      (levy.chargedTo === user.username || levy.unitNumber === user.unitNumber)
     );
-
+  
     return (
       <div className="bg-white p-6 rounded-lg shadow-md">
-        <h2 className="text-xl font-semibold mb-4">Pending Maintenance Levies</h2>
-        <div className="space-y-4">
-          {maintenanceLevies.length > 0 ? (
-            maintenanceLevies.map(renderMaintenanceLevyItem)
-          ) : (
-            <p className="text-gray-500 text-center">No pending maintenance levies</p>
-          )}
-        </div>
+        <h2 className="text-xl font-semibold mb-4">Pending Levies</h2>
+        {userLevies.length > 0 ? (
+          userLevies.map(levy => (
+            <div key={levy.id} className="border-b pb-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-semibold">{levy.title}</h3>
+                  <p className="text-sm text-gray-600">{levy.description}</p>
+                  <p className="text-sm text-gray-500">
+                    Due: {new Date(levy.dueDate).toLocaleDateString()}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="font-semibold">${levy.amount.toFixed(2)}</p>
+                  <button
+                    onClick={() => handlePayLevy(levy.id)}
+                    className="bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
+                  >
+                    Pay Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500 text-center">No pending levies</p>
+        )}
       </div>
     );
   };
   
   const renderUserBalanceSection = () => {
-    // Get the user's balance from financeData
-    const userBalance = financeData?.balance || 0;
+    // Get the user's balance from financeData and ensure it's a number
+    const userBalance = Number(financeData?.userBalances?.[user.username]?.balance) || 0;
     
     return (
       <div className="bg-white p-6 rounded-lg shadow-md">

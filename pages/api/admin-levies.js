@@ -1,5 +1,6 @@
 import dbConnect from '../../lib/mongoose';
 import AdminLevy from '../../models/AdminLevy';
+import User from '../../models/User';
 
 export default async function handler(req, res) {
   await dbConnect();
@@ -16,21 +17,49 @@ export default async function handler(req, res) {
   };
 
   const user = getUser();
-  if (!user || user.role !== 'admin') {
-    return res.status(403).json({ error: 'Unauthorized' });
+  if (!user) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   switch (method) {
     case 'GET':
       try {
-        const adminLevies = await AdminLevy.find({});
+        // Fetch all admin levies with proper projection
+        const adminLevies = await AdminLevy.find({}, { _id: 0, __v: 0 }).lean();
+        
+        // For regular users, filter enabled levies and calculate user amounts
+        if (!['admin', 'secretary'].includes(user.role)) {
+          const userData = await User.findOne({ username: user.username }, { unitCount: 1 }).lean();
+          if (!userData) {
+            return res.status(404).json({ error: 'User not found' });
+          }
+          
+          const filteredLevies = adminLevies
+            .filter(levy => levy.enabled)
+            .map(levy => ({
+              ...levy,
+              userAmount: levy.amount * (userData.unitCount || 1)
+            }));
+            
+          return res.status(200).json({ adminLevies: filteredLevies });
+        }
+        
+        // For admin/secretary, return all levies
         res.status(200).json({ adminLevies });
       } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch admin levies' });
+        console.error('Admin levies fetch error:', error);
+        res.status(500).json({ error: 'Failed to fetch admin levies', details: error.message });
       }
       break;
 
+    // Restrict POST, PUT, DELETE to admin only
     case 'POST':
+    case 'PUT':
+    case 'DELETE':
+      if (!['admin', 'secretary'].includes(user.role)) {
+        return res.status(403).json({ error: 'Unauthorized' });
+      }
+      
       try {
         const levy = await AdminLevy.create(body);
         res.status(201).json(levy);

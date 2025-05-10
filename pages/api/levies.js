@@ -1,10 +1,11 @@
 import dbConnect from '../../lib/mongoose';
 import Levy from '../../models/Levy';
+import User from '../../models/User';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, body, headers } = req;
-  
+  const { method, headers, query } = req;
+
   const getUser = () => {
     const authHeader = headers.authorization;
     if (!authHeader) return null;
@@ -17,21 +18,36 @@ export default async function handler(req, res) {
 
   const user = getUser();
   if (!user) {
-    return res.status(401).json({ error: 'Unauthenticated' });
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // Allow all authenticated users to access basic finance data
   switch (method) {
     case 'GET':
       try {
-        if (['admin', 'treasurer'].includes(user.role)) {
-          const levys = await Levy.find({});
-          return res.status(200).json({ levys });
+        let levies;
+        
+        if (['admin', 'secretary'].includes(user.role)) {
+          // For admin/secretary, get all levies
+          levies = await Levy.find({});
+        } else {
+          // For regular users, get their specific levies
+          const userData = await User.findOne({ username: user.username });
+          if (!userData) {
+            return res.status(404).json({ error: 'User not found' });
+          }
+          
+          // Get levies for the user's units
+          levies = await Levy.find({
+            $or: [
+              { chargedTo: user.username },
+              { unitNumber: { $in: userData.units || [] } }
+            ]
+          });
         }
-        const userLevys = await Levy.find({ chargedTo: user.username });
-        res.status(200).json({ levys: userLevys });
+
+        res.status(200).json({ levies });
       } catch (error) {
-        res.status(500).json({ error: 'Failed to fetch levys' });
+        res.status(500).json({ error: 'Failed to fetch levies' });
       }
       break;
 

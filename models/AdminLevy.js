@@ -8,7 +8,7 @@ const adminLevySchema = new Schema({
   frequency: { type: String, required: true },
   dayOfWeek: { type: Number },
   enabled: { type: Boolean, default: true }
-});
+}, { collection: 'adminlevies' });
 
 const AdminLevy = models.adminlevies || model('adminlevies', adminLevySchema);
 export default AdminLevy;

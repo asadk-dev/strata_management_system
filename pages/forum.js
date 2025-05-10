@@ -33,9 +33,9 @@ const Forum = () => {
         headers: getAuthHeader()
       });
       if (!response.ok) throw new Error('Failed to fetch forums');
-      // In the fetchForums function
+      
       const data = await response.json();
-      setForums(data.forums || []); // Access the forums array from the response
+      setForums(data.forums || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -49,7 +49,7 @@ const Forum = () => {
       alert('Please log in to create a forum post');
       return;
     }
-
+  
     try {
       const response = await fetch('/api/forums', {
         method: 'POST',
@@ -57,14 +57,24 @@ const Forum = () => {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify(newForum),
+        body: JSON.stringify({
+          title: newForum.title,
+          content: newForum.content,
+          category: newForum.category
+        }),
       });
-      if (!response.ok) throw new Error('Failed to create forum');
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to create forum');
+      }
+      
       const data = await response.json();
-      setForums([...forums, data]);
+      setForums([data.forum, ...forums]);
       setShowNewForumModal(false);
       setNewForum({ title: '', content: '', category: 'General' });
     } catch (err) {
+      console.error('Forum creation error:', err);
       setError(err.message);
     }
   };

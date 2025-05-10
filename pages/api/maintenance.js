@@ -20,17 +20,28 @@ export default async function handler(req, res) {
 
     case 'POST':
       try {
+        const body = req.body;
+        // If using Next.js API routes, you may need to parse JSON body for non-multipart requests
+        // const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+
+        // Optionally extract user from auth header if needed
+        // import { getUser } from '../../utils/auth';
+        // const user = getUser(req);
+
         const request = await Maintenance.create({
           id: body.id,
           title: body.title,
           description: body.description,
           unitNumber: body.unitNumber,
           priority: body.priority,
-          status: 'pending',
-          createdBy: user.username,
-          name: user.name,
-          createdAt: new Date(),
-          updatedAt: new Date()
+          status: body.status || 'pending',
+          createdBy: body.createdBy,
+          name: body.name,
+          createdAt: body.createdAt ? new Date(body.createdAt) : new Date(),
+          updatedAt: body.updatedAt ? new Date(body.updatedAt) : new Date(),
+          charge: typeof body.charge === 'number' ? body.charge : 0,
+          paid: typeof body.paid === 'boolean' ? body.paid : false,
+          paidAt: body.paidAt ? new Date(body.paidAt) : null
         });
         res.status(201).json(request);
       } catch (error) {

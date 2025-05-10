@@ -64,10 +64,10 @@ const Maintenance = () => {
       });
       if (!response.ok) throw new Error('Failed to fetch units');
       const data = await response.json();
-      setUnits(data);
+      setUnits(Array.isArray(data.units) ? data.units : []); // <-- FIXED: always set an array
     } catch (err) {
       console.error('Error fetching units:', err);
-      setError(err.message);
+      setUnits([]); // fallback to empty array so dropdown still works
     }
   };
 
@@ -107,19 +107,36 @@ const Maintenance = () => {
         return;
       }
 
+      // Generate a unique ID for the new request
+      const id = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : Math.random().toString(36).substr(2, 16);
+
+      const now = new Date().toISOString();
+
+      // Compose the request object to match your schema and legacy JSON
+      const requestBody = {
+        id,
+        title: newRequest.title,
+        description: newRequest.description,
+        priority: newRequest.priority,
+        status: 'pending',
+        unitNumber: newRequest.unitNumber,
+        createdBy: user.username,
+        name: user.name,
+        createdAt: now,
+        updatedAt: now,
+        charge: 0,
+        paid: false
+      };
+
       const response = await fetch('/api/maintenance', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify({
-          ...newRequest,
-          status: 'pending',
-          createdBy: user.username,
-          name: user.name,
-          unitNumber: newRequest.unitNumber
-        })
+        body: JSON.stringify(requestBody)
       });
 
       if (!response.ok) {
@@ -128,7 +145,6 @@ const Maintenance = () => {
       }
 
       const data = await response.json();
-      console.log('Created request:', data);
       setRequests([data, ...requests]);
       setShowCreateModal(false);
       setNewRequest({ 
@@ -453,14 +469,13 @@ const Maintenance = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900">Maintenance Requests</h1>
-            {!isReadOnly && (
-              <button
-                onClick={() => setShowCreateModal(true)}
-                className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-              >
-                Create Request
-              </button>
-            )}
+            {/* Show button for ALL roles */}
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+            >
+              Create Request
+            </button>
           </div>
 
           {error && (
@@ -598,7 +613,7 @@ const Maintenance = () => {
                       required
                     >
                       <option value="">Select Unit</option>
-                      {units.map(unit => (
+                      {(Array.isArray(units) ? units : []).map(unit => (
                         <option key={unit.unitNumber} value={unit.unitNumber}>
                           Unit {unit.unitNumber}
                         </option>

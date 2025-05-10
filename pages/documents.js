@@ -54,7 +54,12 @@ const Documents = () => {
 
   const fetchUnits = async () => {
     try {
-      const response = await fetch('/api/units?action=my-units', {
+      let url = '/api/units';
+      // Only admin/secretary can fetch all units, others fetch their own
+      if (!(user?.role === 'admin' || user?.role === 'secretary')) {
+        url = '/api/units?action=my-units';
+      }
+      const response = await fetch(url, {
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
@@ -65,6 +70,7 @@ const Documents = () => {
       setUnits(data.units || []);
     } catch (err) {
       console.error('Error fetching units:', err);
+      setUnits([]); // fallback to empty array so dropdown still works
     }
   };
 
@@ -91,7 +97,14 @@ const Documents = () => {
         body: formData
       });
 
-      const data = await response.json();
+      let data;
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        throw new Error(`Unexpected response: ${text}`);
+      }
 
       if (!response.ok) {
         throw new Error(data.error || 'Failed to upload document');
@@ -378,9 +391,9 @@ const Documents = () => {
       </div>
 
       {showUploadModal && canUserUploadAny && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg p-6 w-full max-w-lg">
-            <h2 className="text-2xl font-bold mb-4">Upload Document</h2>
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-lg w-full max-w-md">
+            <h2 className="text-xl font-semibold mb-4">Upload Document</h2>
             <form onSubmit={handleUpload}>
               <div className="mb-4">
                 <label className="block text-gray-700 text-sm font-bold mb-2">
@@ -422,7 +435,7 @@ const Documents = () => {
                 >
                   <option value="">Select a unit</option>
                   <option value="all">All Units</option>
-                  {units.map((unit) => (
+                  {units && units.length > 0 && units.map((unit) => (
                     <option key={unit.unitNumber} value={unit.unitNumber}>
                       Unit {unit.unitNumber}
                     </option>

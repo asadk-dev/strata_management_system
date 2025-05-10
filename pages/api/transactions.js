@@ -43,8 +43,29 @@ export default async function handler(req, res) {
       }
       break;
 
+    case 'PATCH':
+      try {
+        // Expecting { id, ...fieldsToUpdate }
+        const { id, ...updates } = body;
+        if (!id) {
+          return res.status(400).json({ error: 'Transaction id is required' });
+        }
+        const updatedTransaction = await Transaction.findOneAndUpdate(
+          { id },
+          { ...updates },
+          { new: true }
+        );
+        if (!updatedTransaction) {
+          return res.status(404).json({ error: 'Transaction not found' });
+        }
+        res.status(200).json(updatedTransaction);
+      } catch (error) {
+        res.status(500).json({ error: 'Failed to update transaction' });
+      }
+      break;
+
     default:
-      res.setHeader('Allow', ['GET', 'POST']);
+      res.setHeader('Allow', ['GET', 'POST', 'PATCH']);
       res.status(405).end(`Method ${method} Not Allowed`);
   }
 }

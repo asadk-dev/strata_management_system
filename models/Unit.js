@@ -8,7 +8,7 @@ const unitSchema = new Schema({
   bathrooms: { type: Number, required: true },
   carSpaces: { type: Number, required: true },
   size: { type: Number, required: true }
-});
+}, { collection: 'units' });
 
 const Unit = models.units || model('units', unitSchema);
 export default Unit;

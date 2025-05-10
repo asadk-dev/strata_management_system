@@ -1,9 +1,9 @@
 import formidable from 'formidable';
-import path from 'path';
 import fs from 'fs';
-import { v4 as uuidv4 } from 'uuid';
+import path from 'path';
 import dbConnect from '../../lib/mongoose';
 import Document from '../../models/Document';
+import { v4 as uuidv4 } from 'uuid';
 
 export const config = {
   api: {
@@ -12,79 +12,83 @@ export const config = {
 };
 
 export default async function handler(req, res) {
+  await dbConnect();
+
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    res.setHeader('Allow', ['POST']);
+    return res.status(405).json({ error: `Method ${req.method} Not Allowed` });
   }
 
-  try {
-    await dbConnect();
+  const form = formidable({
+    uploadDir: path.join(process.cwd(), 'public', 'documents', 'tmp'),
+    keepExtensions: true,
+  });
 
-    // Create base documents directory and type-specific subdirectories
-    const baseDir = path.join(process.cwd(), 'public', 'documents');
-    const generalDir = path.join(baseDir, 'general');
-    const financialDir = path.join(baseDir, 'financial');
-    
-    [baseDir, generalDir, financialDir].forEach(dir => {
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
+  fs.mkdirSync(form.uploadDir, { recursive: true });
+
+  form.parse(req, async (err, fields, files) => {
+    if (err) {
+      res.status(500).json({ error: 'Error parsing form data' });
+      return;
+    }
+
+    // --- Always use first value if field is array ---
+    function getField(field) {
+      if (Array.isArray(field)) return field[0];
+      return field;
+    }
+
+    const title = getField(fields.title);
+    const type = getField(fields.type);
+    const unitNumber = getField(fields.unitNumber);
+    const uploadedBy = getField(fields.uploadedBy);
+
+    // --- Handle formidable v3+ file array ---
+    let file = files.file;
+    if (Array.isArray(file)) file = file[0];
+    if (!file) {
+      const fileKeys = Object.keys(files);
+      if (fileKeys.length > 0) {
+        file = files[fileKeys[0]];
+        if (Array.isArray(file)) file = file[0];
       }
+    }
+
+    if (!file || !file.originalFilename) {
+      res.status(400).json({ error: 'No file uploaded or filename missing' });
+      return;
+    }
+    if (!title || !type || !unitNumber || !uploadedBy) {
+      res.status(400).json({ error: 'Missing required fields' });
+      return;
+    }
+
+    const ext = path.extname(file.originalFilename);
+    const filename = `${Date.now()}_${uuidv4()}${ext}`;
+    const destDir = path.join(process.cwd(), 'public', 'documents', type);
+    const destPath = path.join(destDir, filename);
+
+    fs.mkdirSync(destDir, { recursive: true });
+
+    fs.renameSync(file.filepath, destPath);
+
+    const doc = new Document({
+      id: uuidv4(),
+      title,
+      type,
+      unitNumber,
+      uploadedBy,
+      uploadedAt: new Date(),
+      fileName: filename,
+      path: `/documents/${type}/${filename}`,
     });
 
-    const form = formidable({
-      keepExtensions: true,
-      maxFileSize: 10 * 1024 * 1024,
-    });
-
-    form.parse(req, async (err, fields, files) => {
-      if (err) {
-        console.error('Form parsing error:', err);
-        return res.status(500).json({ error: 'Failed to process upload' });
-      }
-
-      const file = files.file;
-      if (!file) {
-        return res.status(400).json({ error: 'No file uploaded' });
-      }
-
-      try {
-        const docId = uuidv4();
-        const fileName = `${Date.now()}_${docId}${path.extname(file.originalFilename)}`;
-        const documentType = fields.type || 'general';
-        const targetDir = path.join(baseDir, documentType);
-        const newPath = path.join(targetDir, fileName);
-
-        // Move file to appropriate directory
-        await fs.promises.rename(file.filepath, newPath);
-
-        // Create document record in database
-        const document = new Document({
-          id: docId,
-          title: fields.title,
-          type: documentType,
-          unitNumber: fields.unitNumber || 'all',
-          uploadedBy: fields.uploadedBy,
-          uploadedAt: new Date(),
-          fileName: fileName,
-          path: `/documents/${documentType}/${fileName}`
-        });
-
-        await document.save();
-
-        res.status(200).json({ 
-          success: true, 
-          document: document.toObject()
-        });
-      } catch (error) {
-        console.error('Document creation error:', error);
-        // If there's an error, try to clean up the uploaded file
-        if (fs.existsSync(newPath)) {
-          fs.unlinkSync(newPath);
-        }
-        res.status(500).json({ error: 'Failed to save document' });
-      }
-    });
-  } catch (error) {
-    console.error('Handler error:', error);
-    res.status(500).json({ error: 'Server error' });
-  }
+    try {
+      await doc.save();
+      res.status(201).json({ document: doc });
+    } catch (error) {
+      if (fs.existsSync(destPath)) fs.unlinkSync(destPath);
+      res.status(500).json({ error: 'Failed to save document' });
+    }
+  });
 }

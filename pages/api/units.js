@@ -44,6 +44,18 @@ export default async function handler(req, res) {
 
     case 'POST':
       try {
+        if (body.action === 'assign') {
+          // Assign the unit to the user
+          const updatedUnit = await Unit.findOneAndUpdate(
+            { unitNumber: body.unitNumber },
+            { owner: body.username },
+            { new: true }
+          );
+          if (!updatedUnit) {
+            return res.status(404).json({ error: 'Unit not found' });
+          }
+          return res.status(200).json({ message: 'Unit assigned successfully', unit: updatedUnit });
+        }
         const unit = await Unit.create(body);
         res.status(201).json(unit);
       } catch (error) {
@@ -53,13 +65,17 @@ export default async function handler(req, res) {
 
     case 'PUT':
       try {
-        const updatedUnit = await Unit.findOneAndUpdate(
-          { unitNumber: body.unitNumber },
-          body,
-          { new: true }
-        );
-        if (!updatedUnit) {
-          return res.status(404).json({ error: 'Unit not found' });
+        if (body.action === 'unassign') {
+          // Unassign the unit by setting owner to null
+          const updatedUnit = await Unit.findOneAndUpdate(
+            { unitNumber: body.unitNumber },
+            { owner: null },
+            { new: true }
+          );
+          if (!updatedUnit) {
+            return res.status(404).json({ error: 'Unit not found' });
+          }
+          return res.status(200).json({ message: 'Unit unassigned successfully', unit: updatedUnit });
         }
         res.status(200).json(updatedUnit);
       } catch (error) {

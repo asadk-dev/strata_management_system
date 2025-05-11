@@ -71,39 +71,41 @@ const StrataRoll = () => {
   };
 
   const handleSave = async (username) => {
-    const memberDataToSave = editedData[username];
+    // Always include username in the body
+    const memberDataToSave = { ...editedData[username], username };
     if (!memberDataToSave) return;
-
+  
     // Prevent saving if essential data is missing (add more checks as needed)
     if (!memberDataToSave.name || !memberDataToSave.email || !memberDataToSave.role) {
         alert("Name, Email, and Role cannot be empty.");
         return;
     }
-
+  
     setLoading(true); // Indicate saving process
     try {
-      const response = await fetch(`/api/strata-roll?username=${encodeURIComponent(username)}`, { // Pass username in query
+      // Remove the ?username=... from the URL, backend uses only the body
+      const response = await fetch('/api/strata-roll', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeader()
         },
-        body: JSON.stringify(memberDataToSave) // Send only the data being edited
+        body: JSON.stringify(memberDataToSave)
       });
-
+  
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || 'Failed to update strata roll');
       }
       
       const savedData = await response.json();
-
+  
       // Update local state with the data confirmed by the server
       setRollData(rollData.map(member => member.username === username ? savedData : member));
       handleCancelEdit(username); // Exit edit mode
       setError(null);
       alert('Strata roll updated successfully!');
-
+  
     } catch (err) {
       console.error("Error saving strata roll:", err);
       setError(`Failed to save changes for ${username}: ${err.message}`);

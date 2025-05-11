@@ -1,5 +1,5 @@
 import dbConnect from '../../lib/mongoose';
-import Maintenance from '../../models/aintenance';
+import Maintenance from '../../models/Maintenance';
 import Document from '../../models/Document';
 import Forum from '../../models/Forum';
 

@@ -1,19 +1,15 @@
 import dbConnect from '../../lib/mongoose';
 import Forum from '../../models/Forum';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, body, headers } = req;
+  const { method, body } = req;
   
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   switch (method) {
     case 'GET':
@@ -28,7 +24,7 @@ export default async function handler(req, res) {
 
     case 'POST':
       try {
-        const user = getUser();
+        const user = getUser(req);
         if (!user) return res.status(401).json({ error: 'Unauthorized' });
 
         if (!body.title || !body.content || !body.category) {

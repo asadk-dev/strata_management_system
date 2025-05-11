@@ -121,12 +121,14 @@ const Forum = () => {
         
         <div className="flex justify-between items-center mb-6">
           <div className="space-x-2">
-            <button 
-              onClick={() => user ? setShowNewForumModal(true) : alert('Please log in to create a forum post')}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-            >
-              New Discussion
-            </button>
+            {user?.role !== 'guest' && (
+              <button 
+                onClick={() => user ? setShowNewForumModal(true) : alert('Please log in to create a forum post')}
+                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+              >
+                New Discussion
+              </button>
+            )}
             <select 
               className="border rounded-md px-4 py-2"
               value={selectedCategory}

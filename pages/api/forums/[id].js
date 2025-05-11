@@ -1,27 +1,24 @@
 import dbConnect from '../../../lib/mongoose';
 import Forum from '../../../models/Forum';
 import { v4 as uuidv4 } from 'uuid';
+import { getUser, isGuest } from '../../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
   const { id } = req.query;
+  const { method } = req;
   
-  const getUser = (req) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   const user = getUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
 
-  switch (req.method) {
+  switch (method) {
     case 'GET':
       try {
         const forum = await Forum.findOne({ id }).lean();

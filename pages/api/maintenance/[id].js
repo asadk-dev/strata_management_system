@@ -2,27 +2,24 @@ import dbConnect from '../../../lib/mongoose';
 import Maintenance from '../../../models/Maintenance';
 import Levy from '../../../models/Levy';
 import User from '../../../models/User';
+import { getUser, isGuest } from '../../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
   const { id } = req.query;
-  
-  const getUser = (req) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
+  const { method } = req;
+
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   const user = getUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
 
-  switch (req.method) {
+  switch (method) {
     case 'GET':
       try {
         const request = await Maintenance.findOne({ id });

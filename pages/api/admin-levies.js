@@ -2,22 +2,18 @@ import dbConnect from '../../lib/mongoose';
 import AdminLevy from '../../models/AdminLevy';
 import User from '../../models/User';
 import Unit from '../../models/Unit';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, body, headers } = req;
+  const { method, body } = req;
   
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
-  const user = getUser();
+  const user = getUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
@@ -42,7 +38,7 @@ export default async function handler(req, res) {
         
         console.log('Found admin levies:', adminLevies.length);
         
-        if (!['admin', 'secretary'].includes(user.role)) {
+        if (!['admin', 'secretary', 'guest'].includes(user.role)) {
           // For regular users, calculate unit count
           const userUnits = await Unit.countDocuments({ owner: user.username });
           
@@ -57,8 +53,8 @@ export default async function handler(req, res) {
           return res.status(200).json({ adminLevies: filteredLevies });
         }
         
-        // For admin/secretary, return all levies
-        console.log('Sending all admin levies to admin/secretary');
+        // For admin/secretary/guest, return all levies
+        console.log('Sending all admin levies to authorized role');
         
         // Make sure each levy has all required fields
         const processedLevies = adminLevies.map(levy => ({

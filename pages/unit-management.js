@@ -186,6 +186,7 @@ const UnitManagement = () => {
   const floors = [...new Set(units.map(unit => unit.floor))].sort((a, b) => a - b);
 
   // Render the component content based on loading state
+  const isGuest = user?.role === 'guest';
   const renderContent = () => {
     if (loading) return <div className="text-center p-4">Loading...</div>;
     if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
@@ -269,14 +270,16 @@ const UnitManagement = () => {
                 </div>
                 
                 {/* Assign Unit Button */}
-                <div className="mt-4 md:mt-0">
-                  <button
-                    onClick={() => setShowAssignModal(true)}
-                    className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-                  >
-                    Assign Unit
-                  </button>
-                </div>
+                {!isGuest && (
+                  <div className="mt-4 md:mt-0">
+                    <button
+                      onClick={() => setShowAssignModal(true)}
+                      className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                    >
+                      Assign Unit
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
             
@@ -293,7 +296,7 @@ const UnitManagement = () => {
                       <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Bathrooms</th>
                       <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Car Spaces</th>
                       <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Owner</th>
-                      <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Actions</th>
+                      {!isGuest && <th className="py-3 px-4 text-left text-sm font-semibold text-gray-700">Actions</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
@@ -317,28 +320,30 @@ const UnitManagement = () => {
                             <span className="text-gray-400">Unassigned</span>
                           )}
                         </td>
-                        <td className="py-3 px-4">
-                          {unit.owner ? (
-                            <button
-                              onClick={() => handleUnassignUnit(unit)}
-                              className="text-red-600 hover:text-red-800"
-                              title="Unassign Unit"
-                            >
-                              <FiX size={18} />
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                setSelectedUnit(unit);
-                                setShowAssignModal(true);
-                              }}
-                              className="text-blue-600 hover:text-blue-800"
-                              title="Assign Unit"
-                            >
-                              <FiUser size={18} />
-                            </button>
-                          )}
-                        </td>
+                        {!isGuest && (
+                          <td className="py-3 px-4">
+                            {unit.owner ? (
+                              <button
+                                onClick={() => handleUnassignUnit(unit)}
+                                className="text-red-600 hover:text-red-800"
+                                title="Unassign Unit"
+                              >
+                                <FiX size={18} />
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  setSelectedUnit(unit);
+                                  setShowAssignModal(true);
+                                }}
+                                className="text-blue-600 hover:text-blue-800"
+                                title="Assign Unit"
+                              >
+                                <FiUser size={18} />
+                              </button>
+                            )}
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -455,7 +460,7 @@ const UnitManagement = () => {
   };
 
   // Only allow admin access
-  if (user && user.role !== 'admin' && user.role !== 'secretary') {
+  if (user && user.role !== 'admin' && user.role !== 'secretary' && user.role !== 'guest') {
     return (
       <div className="min-h-screen bg-gray-100 flex items-center justify-center">
         <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full">
@@ -476,7 +481,7 @@ const UnitManagement = () => {
 
 const UnitManagementPage = () => {
   return (
-    <ProtectedRoute allowedRoles={['admin', 'secretary']}>
+    <ProtectedRoute allowedRoles={['admin', 'secretary', 'guest']}>
       <UnitManagement />
     </ProtectedRoute>
   );

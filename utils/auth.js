@@ -12,6 +12,11 @@ export const getUser = (req) => {
   }
 };
 
+export const isGuest = (req) => {
+  const user = getUser(req);
+  return user?.role === 'guest';
+};
+
 export const getAuthHeader = (user) => {
   return {
     'Authorization': `Bearer ${btoa(JSON.stringify(user))}`

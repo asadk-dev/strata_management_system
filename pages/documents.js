@@ -184,6 +184,8 @@ const Documents = () => {
         return ['general'];
       case 'user':
         return ['general', 'financial'];
+      case 'guest':
+        return ['general', 'financial'];
       default:
         return [];
     }
@@ -216,8 +218,12 @@ const Documents = () => {
       return false;
     }
     
-    // 4. For regular users, show documents for their unit or for all units
-    if (user.role === 'user') {
+    // 4. For regular users and guests, show documents for their unit or for all units
+    if (user.role === 'user' || user.role === 'guest') {
+      // For guests, show all "all" documents
+      if (user.role === 'guest') {
+        return doc.unitNumber === 'all';
+      }
       // Show documents for "all" units or matching user's unit
       // Convert both to strings to ensure proper comparison
       const docUnit = String(doc.unitNumber);
@@ -245,8 +251,8 @@ const Documents = () => {
   const getFilterOptions = () => {
     if (!user) return [];
     const options = [];
-    // Add "All Documents" option for admin, regular users, and committee members
-    if (user.role === 'admin' || user.role === 'user' || user.role === 'committee_member') {
+    // Add "All Documents" option for admin, regular users, committee members, and guests
+    if (user.role === 'admin' || user.role === 'user' || user.role === 'committee_member' || user.role === 'guest') {
       options.push({ value: 'all', label: 'All Documents' });
     }
     if (accessibleTypes.includes('general')) {

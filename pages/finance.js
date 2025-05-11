@@ -28,23 +28,24 @@ const Finance = () => {
   const router = useRouter();
 
   // Permission flags
-  const canManageFinance = user?.role === 'admin' || user?.role === 'treasurer';
-  const isReadOnlyViewer = user?.role === 'committee_member' || user?.role === 'user' || user?.role === 'secretary' || user?.role === 'chairperson';
-  const canViewMaintenanceLevies = user?.role !== 'committee_member' && user?.role !== 'chairperson' && user?.role !== 'treasurer';
+  const canManageFinance = (user?.role === 'admin' || user?.role === 'treasurer') && user?.role !== 'guest';
+  const isReadOnlyViewer = user?.role === 'committee_member' || user?.role === 'user' || user?.role === 'secretary' || user?.role === 'chairperson' || user?.role === 'guest';
+  const canViewMaintenanceLevies = user?.role !== 'committee_member' && user?.role !== 'chairperson' && user?.role !== 'treasurer' && user?.role !== 'guest';
+  const isGuest = user?.role === 'guest';
 
   useEffect(() => {
     if (!user) {
       router.push('/login');
       return;
     }
-    if (!['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson'].includes(user.role)) {
+    if (!['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson', 'guest'].includes(user.role)) {
       router.push('/dashboard');
       return;
     }
     loadAllData();
   }, [user]);
 
-  if (!user || !['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson'].includes(user.role)) {
+  if (!user || !['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson', 'guest'].includes(user.role)) {
     return null;
   }
 
@@ -569,12 +570,14 @@ const Finance = () => {
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">${levy.amount.toFixed(2)}</p>
-                  <button
-                    onClick={() => handlePayLevy(levy.id)}
-                    className="bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
-                  >
-                    Pay Now
-                  </button>
+                  {!isGuest && (
+                    <button
+                      onClick={() => handlePayLevy(levy.id)}
+                      className="bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 text-sm"
+                    >
+                      Pay Now
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -596,14 +599,16 @@ const Finance = () => {
         <p className="text-3xl font-bold text-blue-600">
           ${userBalance.toFixed(2)}
         </p>
-        <div className="mt-4">
-          <button
-            onClick={() => setShowDepositModal(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
-          >
-            Deposit/Withdraw
-          </button>
-        </div>
+        {!isGuest && (
+          <div className="mt-4">
+            <button
+              onClick={() => setShowDepositModal(true)}
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+            >
+              Deposit/Withdraw
+            </button>
+          </div>
+        )}
       </div>
     );
   };
@@ -1119,7 +1124,7 @@ const Finance = () => {
 
 const FinancePage = () => {
   return (
-    <ProtectedRoute allowedRoles={['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson']}>
+    <ProtectedRoute allowedRoles={['admin', 'treasurer', 'committee_member', 'user', 'secretary', 'chairperson', 'guest']}>
       <Finance />
     </ProtectedRoute>
   );

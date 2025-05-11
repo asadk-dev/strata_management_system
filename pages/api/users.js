@@ -1,28 +1,20 @@
 import dbConnect from '../../lib/mongoose';
 import User from '../../models/User';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
   
-  const { method, body, headers } = req;
+  const { method, body } = req;
   
-  // Get user from auth header (keeping your existing auth logic)
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
-    try {
-      const user = JSON.parse(atob(authHeader.split(' ')[1]));
-      return user;
-    } catch (error) {
-      console.error('Error parsing user from auth header:', error);
-      return null;
-    }
-  };
-
-  const user = getUser();
-  if (!user || (user.role !== 'admin' && user.role !== 'secretary')) {
-    return res.status(403).json({ error: 'Unauthorized. Admin or secretary access required.' });
+  const user = getUser(req);
+  if (!user || (user.role !== 'admin' && user.role !== 'secretary' && user.role !== 'guest')) {
+    return res.status(403).json({ error: 'Unauthorized. Access restricted.' });
   }
 
   switch (method) {

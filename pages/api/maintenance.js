@@ -1,10 +1,16 @@
 import dbConnect from '../../lib/mongoose';
 import Maintenance from '../../models/Maintenance';
+import { isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
 
   const { method } = req;
+
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   switch (method) {
     case 'GET':

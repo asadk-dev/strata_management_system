@@ -1,27 +1,22 @@
 import dbConnect from '../../lib/mongoose';
 import Finance from '../../models/Finance';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, headers, body } = req;
+  const { method, body } = req;
+  
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
-  // Parse auth token
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const user = getUser();
+  const user = getUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  // All users should be able to deposit/withdraw from their own account
+  // All users (except guests) should be able to deposit/withdraw from their own account
   if (method === 'POST') {
     try {
       const { type, amount, description, unitNumber } = body;

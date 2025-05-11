@@ -132,7 +132,7 @@ export default function ForumPost() {
                   </span>
                 </div>
               </div>
-              {user && (forum.authorId === user.username || user.isAdmin) && (
+              {user && (forum.authorId === user.username || user.isAdmin) && user.role !== 'guest' && (
                 <button
                   onClick={handleDelete}
                   className="text-red-600 hover:text-red-800"
@@ -147,7 +147,7 @@ export default function ForumPost() {
           <div className="border-t">
             <div className="p-6">
               <h2 className="text-xl font-bold mb-4">Comments ({forum.comments.length})</h2>
-              {user ? (
+              {user && user.role !== 'guest' ? (
                 <form onSubmit={handleComment} className="mb-6">
                   <textarea
                     value={newComment}
@@ -164,6 +164,8 @@ export default function ForumPost() {
                     Post Comment
                   </button>
                 </form>
+              ) : user?.role === 'guest' ? (
+                <p className="text-gray-500 mb-6 italic">Guest users cannot post comments</p>
               ) : (
                 <p className="text-gray-500 mb-6">Please log in to comment</p>
               )}

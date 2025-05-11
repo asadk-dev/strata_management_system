@@ -31,6 +31,7 @@ const Maintenance = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isSecretary, setIsSecretary] = useState(false);
   const [isReadOnly, setIsReadOnly] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const [units, setUnits] = useState([]);
 
   const getAuthHeader = () => {
@@ -76,7 +77,7 @@ const Maintenance = () => {
       router.push('/');
       return;
     }
-    if (!['admin', 'secretary', 'user'].includes(user.role)) {
+    if (!['admin', 'secretary', 'user', 'guest'].includes(user.role)) {
       router.push('/dashboard');
       return;
     }
@@ -90,11 +91,12 @@ const Maintenance = () => {
     if (user) {
       setIsAdmin(user.role === 'admin');
       setIsSecretary(user.role === 'secretary');
-      setIsReadOnly(user.role === 'user');
+      setIsReadOnly(user.role === 'user' || user.role === 'guest');
+      setIsGuest(user.role === 'guest');
     }
   }, [user]);
 
-  if (!user || !['admin', 'secretary', 'user'].includes(user.role)) {
+  if (!user || !['admin', 'secretary', 'user', 'guest'].includes(user.role)) {
     return null;
   }
 
@@ -343,9 +345,9 @@ const Maintenance = () => {
 
   const renderRequest = (request) => {
     const isOwner = request.createdBy === user.username;
-    const canEdit = isAdmin || isSecretary || isOwner;
-    const canDelete = isAdmin || isSecretary;
-    const canUpdateStatus = isAdmin || isSecretary;
+    const canEdit = (isAdmin || isSecretary || isOwner) && !isGuest;
+    const canDelete = (isAdmin || isSecretary) && !isGuest;
+    const canUpdateStatus = (isAdmin || isSecretary) && !isGuest;
 
     return (
       <tr key={request.id} className="hover:bg-gray-50">
@@ -441,7 +443,7 @@ const Maintenance = () => {
   if (error) return <div className="text-red-500 text-center p-4">{error}</div>;
 
   return (
-    <ProtectedRoute allowedRoles={['admin', 'secretary', 'user']}>
+    <ProtectedRoute allowedRoles={['admin', 'secretary', 'user', 'guest']}>
       <div className="min-h-screen bg-gray-50">
         <Head>
           <title>Maintenance Requests - Strata</title>
@@ -469,13 +471,15 @@ const Maintenance = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-bold text-gray-900">Maintenance Requests</h1>
-            {/* Show button for ALL roles */}
-            <button
-              onClick={() => setShowCreateModal(true)}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-            >
-              Create Request
-            </button>
+            {/* Show button for non-guest roles */}
+            {!isGuest && (
+              <button
+                onClick={() => setShowCreateModal(true)}
+                className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+              >
+                Create Request
+              </button>
+            )}
           </div>
 
           {error && (

@@ -4,6 +4,7 @@ import path from 'path';
 import dbConnect from '../../lib/mongoose';
 import Document from '../../models/Document';
 import { v4 as uuidv4 } from 'uuid';
+import { isGuest } from '../../utils/auth';
 
 export const config = {
   api: {
@@ -13,6 +14,11 @@ export const config = {
 
 export default async function handler(req, res) {
   await dbConnect();
+  
+  // Block non-GET requests for guest users
+  if (req.method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', ['POST']);

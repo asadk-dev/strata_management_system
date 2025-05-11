@@ -214,7 +214,7 @@ const StrataRoll = () => {
   };
 
   return (
-    <ProtectedRoute> {/* No specific roles needed here, API handles GET access */}
+    <ProtectedRoute allowedRoles={['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']}> {/* No specific roles needed here, API handles GET access */}
       <div className="min-h-screen bg-gray-100">
       <Head>
           <title>Strata Roll - Strata Management</title>

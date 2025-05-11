@@ -125,31 +125,31 @@ const Dashboard = () => {
         title: 'Documents',
         icon: <FiFileText className="text-4xl text-blue-500" />,
         href: '/documents',
-        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']
       },
       {
         title: 'Maintenance',
         icon: <FiTool className="text-4xl text-blue-500" />,
         href: '/maintenance',
-        roles: ['admin', 'secretary', 'user']
+        roles: ['admin', 'secretary', 'user', 'guest']
       },
       {
         title: 'Forum',
         icon: <FiMessageSquare className="text-4xl text-blue-500" />,
         href: '/forum',
-        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']
       },
       {
         title: 'Strata Roll',
         icon: <FiUsers className="text-4xl text-blue-500" />,
         href: '/strata-roll',
-        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']
       },
       {
         title: 'Planned Renovations',
         icon: <FiTool className="text-4xl text-blue-500" />,
         href: '/api/planned-renovations.php',
-        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson']
+        roles: ['admin', 'secretary', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']
       }
     ];
 
@@ -158,7 +158,7 @@ const Dashboard = () => {
         title: 'Finance',
         icon: <FiDollarSign className="text-4xl text-blue-500" />,
         href: '/finance',
-        roles: ['admin', 'user', 'treasurer', 'committee_member', 'chairperson']
+        roles: ['admin', 'user', 'treasurer', 'committee_member', 'chairperson', 'guest']
       });
     }
 

@@ -1,26 +1,21 @@
 import dbConnect from '../../lib/mongoose';
 import Unit from '../../models/Unit';
 import User from '../../models/User';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
-  const { method, headers } = req;
+  const { method } = req;
+
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
 
   // Add this log to see if the route is hit and what method is received
   console.log('API /api/strata-roll called with method:', method);
 
-  // Auth helper
-  const getUser = () => {
-    const authHeader = headers.authorization;
-    if (!authHeader) return null;
-    try {
-      return JSON.parse(atob(authHeader.split(' ')[1]));
-    } catch (error) {
-      return null;
-    }
-  };
-
-  const user = getUser();
+  const user = getUser(req);
   if (!user) {
     return res.status(401).json({ error: 'Unauthorized' });
   }

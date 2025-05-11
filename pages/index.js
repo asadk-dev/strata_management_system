@@ -147,12 +147,31 @@ const Home = () => {
                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                   />
                 </div>
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                >
-                  Login
-                </button>
+                <div className="flex flex-col space-y-3">
+                  <button
+                    type="submit"
+                    className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  >
+                    Login
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const guestUser = {
+                        username: 'guest',
+                        name: 'Guest User',
+                        role: 'guest',
+                        email: 'guest@strata.com',
+                        phone: 'N/A'
+                      };
+                      login(guestUser);
+                      router.push('/dashboard');
+                    }}
+                    className="w-full bg-gray-600 text-white py-2 px-4 rounded-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
+                  >
+                    View as Guest
+                  </button>
+                </div>
               </form>
             </section>
           </div>
@@ -161,7 +180,6 @@ const Home = () => {
 
       <footer className="relative z-10 bg-blue-600 bg-opacity-90 text-white p-4 text-center">
         <p>&copy; 2025 Strata Building Management. All rights reserved.</p>
-        <DbStatus />
       </footer>
     </div>
   );

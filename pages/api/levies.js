@@ -2,11 +2,17 @@ import dbConnect from '../../lib/mongoose';
 import Levy from '../../models/Levy';
 import Finance from '../../models/Finance';
 import Maintenance from '../../models/Maintenance';
-import { getUser } from '../../utils/auth';
+import { getUser, isGuest } from '../../utils/auth';
 
 export default async function handler(req, res) {
   await dbConnect();
   const { method } = req;
+  
+  // Block non-GET requests for guest users
+  if (method !== 'GET' && isGuest(req)) {
+    return res.status(403).json({ error: 'Guest users cannot perform this action' });
+  }
+
   const user = getUser(req);
 
   if (!user) {
@@ -20,7 +26,7 @@ export default async function handler(req, res) {
       try {
         const levies = await Levy.find({}).lean();
         // Filter levies based on user role and unit number
-        const filteredLevies = user.role === 'admin' || user.role === 'treasurer' 
+        const filteredLevies = user.role === 'admin' || user.role === 'treasurer' || user.role === 'guest'
           ? levies 
           : levies.filter(levy => levy.chargedTo === user.username || levy.unitNumber === user.unitNumber);
         

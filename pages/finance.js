@@ -125,18 +125,25 @@ const Finance = () => {
       }
 
       // Get the current balance from financeData
-      const currentBalance = financeData?.balance || 0;
+      const currentBalance = financeData?.userBalance || 0;
 
       if (type === 'withdraw' && numAmount > currentBalance) {
         alert('Insufficient funds');
         return;
       }
 
+      // Use the same auth header format that worked for the levy payment
+      const authHeader = {
+        'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
+      };
+      
+      console.log('Sending transaction request with auth:', !!authHeader.Authorization);
+      
       const response = await fetch('/api/transactions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...getAuthHeader()
+          ...authHeader
         },
         body: JSON.stringify({ 
           type,
@@ -152,40 +159,53 @@ const Finance = () => {
       }
 
       const data = await response.json();
-      setFinanceData(prev => ({
-        ...prev,
-        balance: type === 'deposit' 
-          ? (prev.balance || 0) + numAmount
-          : (prev.balance || 0) - numAmount
-      }));
+      alert(`${type === 'deposit' ? 'Deposit' : 'Withdrawal'} successful!`);
       
       setShowDepositModal(false);
       setAmount('');
-      loadAllData();
+      loadAllData(); // Reload all data to get updated balance
     } catch (err) {
+      console.error('Transaction error:', err);
       alert(err.message);
     }
   };
 
   const handlePayLevy = async (levyId) => {
     try {
+      // Get auth token
+      const authHeader = {
+        'Authorization': `Bearer ${btoa(JSON.stringify(user))}`
+      };
+      
+      // Log the auth header for debugging
+      console.log('Sending request with auth:', !!authHeader.Authorization);
+      
       const response = await fetch('/api/levies', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          ...getAuthHeader()
+          ...authHeader
         },
-        body: JSON.stringify({ levyId })
+        body: JSON.stringify({
+          id: levyId,
+          action: 'pay'
+        })
       });
-
+      
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Payment failed');
+        throw new Error(errorData.error || 'Failed to process payment');
       }
-
+      
+      const data = await response.json();
+      // Handle successful payment
+      alert('Payment successful!');
       loadAllData(); // Reload all data after payment
-    } catch (err) {
-      setError(err.message);
+      
+    } catch (error) {
+      console.error('Payment error:', error);
+      setError(error.message || 'An error occurred during payment');
+      alert('Payment failed: ' + error.message);
     }
   };
 

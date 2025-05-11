@@ -1,5 +1,5 @@
 import dbConnect from '../../../lib/mongoose';
-import Maintenance from '../../../models/maintenance';
+import Maintenance from '../../../models/Maintenance';
 import Levy from '../../../models/Levy';
 import User from '../../../models/User';
 

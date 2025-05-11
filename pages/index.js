@@ -161,7 +161,6 @@ const Home = () => {
 
       <footer className="relative z-10 bg-blue-600 bg-opacity-90 text-white p-4 text-center">
         <p>&copy; 2025 Strata Building Management. All rights reserved.</p>
-        <DbStatus />
       </footer>
     </div>
   );
